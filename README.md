@@ -1,71 +1,94 @@
 # WOOD-X // 100% Zero-Waste Parametric Furniture & Architectural Studio
 
 **Live Web App (GitHub Pages):** [https://nachomonereo.github.io/zero-waste-woodx/](https://nachomonereo.github.io/zero-waste-woodx/)  
+**GitHub Repository:** [https://github.com/nachomonereo/zero-waste-woodx](https://github.com/nachomonereo/zero-waste-woodx)  
 **Languages:** English (`EN`) · Español (`ES`) · Nederlands (`NL`)
 
-WOOD-X es un estudio paramétrico web donde cualquier cliente puede configurar un mueble **100% Zero-Waste** sobre tableros estándar (**122 × 244 cm / `2440 × 1220 mm`**), previsualizar el corte compartido en 2D y el ensamblaje 3D en tiempo real, y enviar el pedido de fabricación (**archivo `.DXF` 1:1 en milímetros + planos interactivos `.HTML` / `.PDF` + especificaciones de material**) directamente a la fábrica (**HERO**).
+WOOD-X is a standalone, zero-build, client-side parametric furniture web application (Vanilla JS + Three.js + SVG + 1:1 DXF exporter). Any user can configure **100% Zero-Waste** furniture on standard **`2440 × 1220 mm` (122 × 244 cm)** boards, inspect the 2D cutting sheet & 3D assembly in real time, and send an interactive factory order (single self-contained `.HTML` console + 1:1 CNC `.DXF`) to **HERO Factory**.
 
 ---
 
-## 1. ¿Dónde cambiar el correo electrónico de la fábrica (HERO)?
+## 1. Quick Start for Developers (Cómo seguir desarrollando)
 
-El correo de destino de la fábrica está centralizado en **la parte superior de [`app.js`](./app.js) (líneas 7–19)** dentro del objeto `WOODX_CONFIG`:
+No build tools, bundlers, or `npm install` are required — the app runs directly in any modern browser over a static HTTP server (needed only for ES modules and textures).
+
+### Project Files
+| File | Role |
+|---|---|
+| `index.html` | Main UI layout: typology tabs, minimalist sidebar (`01 Design`, `02 Size`, `00 Board & Bit`), 2D/3D split viewports, `PLANS / PDF` modal, and `SEND TO FACTORY` modal. |
+| `app.js` | Core engine: `WOODX_CONFIG`, `I18N` (`en`/`es`/`nl`), 8 Zero-Waste geometry generators, CNC Kerf & Cutting Method offset engine, Three.js 3D renderer, 2D SVG interactive sheet, Architectural Plans/Sections projector, 1:1 Multi-layer `.DXF` exporter, interactive standalone Factory `.HTML` generator, and Email dispatch. |
+| `styles.css` | Architectural Swiss-grid UI styling and `@media print` A3 landscape blueprint rules. |
+| `wood-texture.jpg` | High-res laminated wood texture mapped 1:1 onto both the 2D board and 3D extruded parts. |
+| `INICIAR-WOOD-X.bat` | One-click Windows local server (`python -m http.server 8080`). |
+| `ABRIR-WOOD-X-ONLINE.html` | Direct HTML launcher pointing to the live GitHub Pages deployment. |
+
+### Run Locally
+```bash
+# Inside the project folder:
+python -m http.server 8080
+# Then open http://localhost:8080/
+```
+*(Or double-click `INICIAR-WOOD-X.bat` on Windows.)*
+
+### Deploy Updates to GitHub Pages
+```bash
+git clone https://github.com/nachomonereo/zero-waste-woodx.git
+cd zero-waste-woodx
+# Make your edits, verify JS syntax:
+node --check app.js
+git add -A
+git commit -m "Describe your change"
+git push origin main
+```
+GitHub Pages automatically publishes `main` to `https://nachomonereo.github.io/zero-waste-woodx/`.
+
+---
+
+## 2. Where to Edit the Factory Email (`WOODX_CONFIG`)
+
+Open [`app.js`](./app.js) at **lines 7–19**:
 
 ```javascript
-// ============================================================================
-// WOOD-X // EDITABLE FACTORY & STUDIO CONFIGURATION (CAMBIA EL CORREO AQUÍ)
-// ============================================================================
 export const WOODX_CONFIG = {
-  // 1. CORREO DE LA FÁBRICA (HERO) — Edita esta línea cuando tengas el email definitivo:
+  // 1. FACTORY EMAIL (HERO) — Edit this line when needed:
   factoryEmail: 'nacho.monereo@iaac.net',
   factoryName: 'HERO FACTORY',
 
-  // 2. OPCIONES FIJAS DE BROCA / FRESA CNC (en mm) Y ESPESOR POR DEFECTO:
+  // 2. FIXED CNC BIT OPTIONS (mm) & DEFAULT THICKNESS:
   defaultBitMm: 6,
   allowedBitsMm: [6, 10, 12],
   defaultThicknessMm: 24,
 
-  // 3. TABLERO ESTÁNDAR (122 x 244 cm = 2440 x 1220 mm):
+  // 3. STANDARD BOARD (122 x 244 cm = 2440 x 1220 mm):
   standardBoard: { L: 2440, W: 1220 }
 };
 ```
 
-Solo tienes que sustituir `'nacho.monereo@iaac.net'` por el nuevo correo en `WOODX_CONFIG.factoryEmail` y hacer `git commit` + `git push`.
+---
+
+## 3. Factory Workflow: Bit Size (`6 / 10 / 12 mm`), Cutting Methods & Auto-Compensated Joints
+
+When an order is sent to the factory, the email is kept **clean and minimal** (1 interactive link + 1 single self-contained `.HTML` factory console file).
+
+Inside the interactive `.HTML` file (or the live app's `PLANS / PDF` view), the factory operator can switch **both**:
+1. **CNC Bit Diameter**: `6 mm` | `10 mm` | `12 mm`
+2. **Cutting Method**:
+   - **`SHARED (-K/2)`**: Single-pass shared interior cut lines; each adjacent part loses `K/2` per shared interior edge (`0 mm` on exterior board edges). Maximum material efficiency.
+   - **`OFFSET (-K)`**: Independent per-part offset (`-K` per interior edge, `-K/2` exterior) when parts are nested/cut individually.
+   - **`NOMINAL (0)`**: Exact nominal dimensions (`0 mm` offset) for CAM software that applies its own tool-radius compensation or expands the stock sheet.
+
+### How Joint Fit & Assembly Are Protected
+- Changing the bit (`6 / 10 / 12 mm`) or cutting method updates the real execution size (`W × D × H`) and every part contour in the 2D plan, 4 horizontal plan sections, 2 vertical sections, cut list table, and 1:1 `.DXF`.
+- **All mating joints are auto-compensated**: e.g., in the Modular Sofa, the backrest through-mortise hole automatically resizes to `toothWNet + 1.0 mm × T + 1.0 mm` (and the CNC pocket centerline in layer `02_CUT_INTERIOR_HOLES` is inset by `K/2`), while side walls, shelves, and frames recalculate their post-kerf mating spans (`getPostKerfRect`) so parts always assemble cleanly without collisions or loose gaps.
+- The standalone `.HTML` file embeds **all 9 combinations** (`3 Bits × 3 Cutting Methods`) of both the complete visual blueprint and the 1:1 multi-layer `.DXF` file, so the factory can switch settings offline and download the exact `.DXF` in one click.
 
 ---
 
-## 2. Flujo de Industria / Fábrica: ¿Qué pasa si la fábrica corta con otra broca (`6 mm`, `10 mm`, `12 mm`) o cambia el espesor?
+## 4. Framework to Add a New Zero-Waste Design Line (Manual or with AI)
 
-Cuando el cliente diseña un mueble y pulsa **SEND TO FACTORY (HERO)**:
+Every furniture line in WOOD-X is a pure geometry generator `generate<Name>Geometry()` in [`app.js`](./app.js) returning `{ pieces, handles, summaryDims }`.
 
-1. **Las dimensiones generales del cliente (`W × D × H`) quedan guardadas** en el enlace y en el plano interactivo `.HTML`.
-2. **¿Qué ocurre si el cliente dejó la broca en `6 mm`, pero la fábrica decide cortar con fresa de `10 mm` o `12 mm`?**
-   - Al cambiar la broca de `6 mm` a `10 mm` o `12 mm`, el motor geométrico de WOOD-X aplica automáticamente:
-     - **Offset relativo en cada línea de corte interior compartida (`-K/2` por lado)**: `-3 mm` (broca 6), `-5 mm` (broca 10) o `-6 mm` (broca 12), mientras que el perímetro exterior del tablero (`00_STOCK_BOARD`) mantiene offset `0 mm`.
-     - **Pre-compensación de cajas/muescas (`fitCompMode: 'auto_tighten'`)**: los huecos y ranuras interiores se ajustan al espesor real `T` y al offset de la broca para que las espigas entren sin holguras ni colisiones.
-     - **Auto-ajuste de juntas 3D**: las piezas ensambladas se reajustan automáticamente para que el mueble encaje al milímetro sin huecos.
-3. **¿Cómo puede la fábrica cambiar la broca o editar parámetros al recibir el email?**
-   - **Opción A — Desde el archivo `.HTML` interactivo (`wood-x-shop-drawing-...html`)**:
-     - Este archivo `.HTML` funciona a la vez como **PDF imprimible de montaje/planos** y como **consola CNC de fábrica**.
-     - En su barra superior negra incluye los botones **`BIT 6mm` | `BIT 10mm` | `BIT 12mm`** y **`DOWNLOAD 1:1 CNC .DXF`**.
-     - El archivo `.HTML` lleva **incrustados los 3 archivos `.DXF` 1:1 (`6 mm`, `10 mm`, `12 mm`)**, por lo que el operario de fábrica puede cambiar la broca en un clic, ver cómo se actualizan las medidas de ejecución en la tabla y descargar al instante el `.DXF` exacto para su máquina CNC (sin siquiera necesitar conexión a internet).
-   - **Opción B — Desde los enlaces directos del Email**:
-     - El correo que recibe la fábrica incluye enlaces directos de 1 clic para abrir el proyecto con **Bit 6 mm**, **Bit 10 mm**, **Bit 12 mm**, o abrirlo en el **Estudio 3D/2D completo** (donde la fábrica también puede ajustar el espesor real del tablero `T` si el lote de madera mide, por ejemplo, `18 mm` o `25 mm` en vez de `24 mm`, y descargar el nuevo `.DXF`).
-
----
-
-## 3. Framework para crear una Nueva Línea de Diseño Zero-Waste (A Mano o con IA)
-
-Toda línea de diseño en WOOD-X sigue una arquitectura matemática muy limpia en [`app.js`](./app.js).  
-Para añadir un nuevo mueble (por ejemplo, `desk`, `bench`, `bed`, etc.) solo intervienen **4 puntos en `app.js`** y **1 botón en `index.html`**:
-
-### Arquitectura de una Tipología Zero-Waste en `app.js`
-
-Cada mueble es una función generadora `build<Nombre>Pieces(L, W, T)` que devuelve:
-1. **`pieces`**: Array de piezas que **particionan exactamente el rectángulo del tablero `[-L/2, +L/2] × [-W/2, +W/2]` sin desperdicio (100% Zero-Waste)** mediante líneas de corte compartidas.
-2. **`summaryDims`**: Dimensiones exteriores ensambladas `{ width, depth, height, primaryHeight }`.
-
-Cada objeto `piece` dentro del array `pieces` tiene esta estructura estándar:
+Each `piece` object follows this schema:
 
 ```javascript
 {
@@ -74,70 +97,53 @@ Cada objeto `piece` dentro del array `pieces` tiene esta estructura estándar:
   role: 'Primary horizontal surface',
   color: SWISS_PALETTE[0],
 
-  // 1. GEOMETRÍA 2D EN EL TABLERO (Coordenadas en mm, origen [0,0] en el centro del tablero [-L/2..+L/2, -W/2..+W/2])
+  // 1. 2D BOARD GEOMETRY (mm, origin [0,0] at center of board [-L/2..+L/2, -W/2..+W/2])
   points2D: [
     [-L / 2, -W / 2],
     [ L / 2, -W / 2],
     [ L / 2,  W / 2],
     [-L / 2,  W / 2]
   ],
-  holes2D: [], // Opcional: array de polígonos cerrados [[x,y], ...] para cajas/mortajas pasantes
+  holes2D: [], // Optional closed loops [[x,y], ...] for through-mortises / slots
 
-  // 2. TRANSFORMACIÓN 3D ENSAMBLADA (Coordenadas en mm, suelo Y = 0)
+  // 2. 3D ASSEMBLED TRANSFORM (mm, floor plane Y = 0, +Y up)
   assembled: {
-    pivot2D: [0, 0],         // Punto [x, y] de la pieza en el tablero 2D que actúa como pivote local
-    pos3D: [0, 740, 0],      // Posición [X, Y, Z] de ese pivote en el mueble 3D ensamblado (Y es vertical, suelo Y=0)
-    uAxis: [1, 0, 0],        // Vector unitario 3D hacia donde apunta el eje +X local del tablero 2D
-    vAxis: [0, 0, 1]         // Vector unitario 3D hacia donde apunta el eje +Y local del tablero 2D
-    // (El eje del espesor T se calcula automáticamente como wAxis = uAxis × vAxis)
+    pivot2D: [0, 0],         // Local 2D pivot point [x, y] on the board
+    pos3D: [0, 740, 0],      // World 3D position [X, Y, Z] of that pivot
+    uAxis: [1, 0, 0],        // 3D unit vector for local 2D +X axis
+    vAxis: [0, 0, 1]         // 3D unit vector for local 2D +Y axis
+    // Thickness axis wAxis = uAxis × vAxis is computed automatically
   }
 }
 ```
 
-> **Nota importante sobre el CNC y los planos:**  
-> No tienes que programar manualmente el offset de la fresa CNC, ni la exportación `.DXF`, ni las 4 plantas arquitectónicas (`02.1` a `02.4`), ni las 2 secciones verticales (`D-D` y `E-E`). El motor de WOOD-X los calcula **automáticamente** a partir de `points2D` y `assembled: { pivot2D, pos3D, uAxis, vAxis }`.
+> The CNC Kerf offset engine, multi-layer `.DXF` exporter, 4 horizontal architectural plans (`02.1`–`02.4`), 2 vertical sections (`D-D` / `E-E`), and interactive Factory `.HTML` console work **automatically** for any typology following this schema.
+
+### 4 Steps to Register a New Typology
+1. Add default parameters in `state.params.<id>` in `app.js`.
+2. Add title & sliders in `TYPOLOGY_CONFIG.<id>` and translations in `I18N` (`en`, `es`, `nl`) in `app.js`.
+3. Write `generate<Name>Geometry()` using `getActiveKerfOffsets()` / `getPostKerfRect()` and register it in `getCurrentModelData()` in `app.js`.
+4. Add `<button class="type-btn" data-type="<id>"><span data-i18n-tab="<id>">Name</span></button>` inside `#typologyTabs` in `index.html`.
 
 ---
 
-### Los 4 pasos para registrar una nueva línea de diseño
+## 5. AI Prompt Template to Generate New Zero-Waste Design Lines
 
-1. **Parámetros por defecto (`state.params.<nuevaTipologia>` en `app.js`)**:
-   Define los valores iniciales en milímetros (preferiblemente múltiplos compatibles con el tablero estándar `2440 × 1220 mm`).
-2. **Metadatos y Sliders (`TYPOLOGY_CONFIG.<nuevaTipologia>` en `app.js`)**:
-   Define el título y los sliders (`key`, `label`, `min`, `max`, `step`, `unit`) más la función `computeBoardSize(p, T)` que devuelve `{ L, W }`.
-3. **Función Generadora (`build<NuevaTipologia>Pieces(L, W, T)` en `app.js`)**:
-   Crea las piezas `points2D` que rellenan el tablero `L × W` y sus vectores `assembled` (`pivot2D`, `pos3D`, `uAxis`, `vAxis`).
-4. **Selector (`buildActiveTypologyPieces` en `app.js` y pestaña `<button class="type-btn" data-type="<nuevaTipologia>">` en `index.html`)**:
-   Añade el `case '<nuevaTipologia>':` en `buildActiveTypologyPieces` y su traducción en `I18N` (`en`, `es`, `nl`).
-
----
-
-## 4. Plantilla de Prompt para generar Nuevas Líneas de Diseño con IA
-
-Si quieres pedirle a una IA (Antigravity, Gemini, Claude, ChatGPT, etc.) que diseñe e implemente una nueva línea de muebles en este repositorio, copia y pega este prompt:
+Copy and paste this prompt into any AI coding assistant to add a new furniture line to this repository:
 
 ```markdown
-Quiero añadir una nueva línea de diseño 100% Zero-Waste al repositorio WOOD-X (`index.html` y `app.js`).
+I want to add a new 100% Zero-Waste furniture line to the WOOD-X repository (`index.html` and `app.js`).
 
-### Descripción del nuevo mueble:
-- Nombre / Tipología: [EJ: Escritorio con caballetes encastrados / Banco modular / Cama tatami]
-- Tablero base: Estándar 2440 × 1220 mm (o submúltiplo exacto 1220 × 1220 mm)
-- Sliders de diseño para el usuario (máximo 3 o 4, nombres cortos): [EJ: Width, Depth, Height]
-- Idea de partición Zero-Waste del tablero: [EJ: El sobre sale de la franja central y las 4 patas trapezoidales salen de las 4 esquinas compartiendo línea de corte diagonal]
+### New Furniture Brief:
+- Typology Name / ID: [e.g. Modular Desk / Bench / Bed]
+- Base Stock Board: Standard 2440 × 1220 mm (or exact sub-module 1220 × 1220 mm)
+- User Sliders (max 3–4 short labels): [e.g. Width, Depth, Height]
+- Zero-Waste Board Partition Idea: [e.g. Tabletop from central strip, legs nested in corners sharing diagonal cuts]
 
-### Reglas técnicas de WOOD-X que debes respetar:
-1. El tablero 2D está centrado en `[0, 0]` y abarca `x ∈ [-L/2, +L/2]` e `y ∈ [-W/2, +W/2]`.
-2. Las piezas (`points2D`) deben particionar el rectángulo `L × W` al 100% mediante líneas de corte interiores compartidas (0% desperdicio; toda línea interior divide dos piezas contiguas).
-3. En 3D (`assembled`), el plano del suelo es `Y = 0` (`+Y` hacia arriba, `+X` ancho izquierda-derecha, `+Z` fondo atrás-adelante).
-4. Cada pieza define:
-   - `id`, `name`, `role`, `color: SWISS_PALETTE[i % SWISS_PALETTE.length]`
-   - `points2D`: array de vértices `[x, y]` en sentido antihorario (puedes usar `rectPoly(x0, y0, x1, y1)` o `roundPolygonCorners(pts, radius, 5)`).
-   - `holes2D`: opcional para muescas cerradas.
-   - `assembled`: `{ pivot2D: [cx, cy], pos3D: [X, Y, Z], uAxis: [ux, uy, uz], vAxis: [vx, vy, vz] }` donde `uAxis` y `vAxis` son vectores unitarios ortogonales.
-5. Registra la nueva tipología en:
-   - `state.params.<id>`
-   - `I18N.en.tabs`, `I18N.es.tabs`, `I18N.nl.tabs` y `I18N.<lang>.sliders`
-   - `TYPOLOGY_CONFIG.<id>`
-   - `buildActiveTypologyPieces(L, W, T)`
-   - Añade el botón `<button class="type-btn" data-type="<id>">` en `#typologyTabs` dentro de `index.html`.
+### WOOD-X Technical Rules:
+1. 2D board is centered at `[0, 0]`, spanning `x ∈ [-L/2, +L/2]` and `y ∈ [-W/2, +W/2]`.
+2. `points2D` polygons must partition 100% of `L × W` via shared interior cut lines (0% waste).
+3. In 3D (`assembled`), floor is `Y = 0` (`+Y` up, `+X` width, `+Z` depth).
+4. Use `getActiveKerfOffsets()` and `getPostKerfRect(...)` so all mating joints and `summaryDims` (`width/depth/height` + `nomWidth/nomDepth/nomHeight`) auto-compensate for Bit (`6/10/12 mm`) and Cut Method (`shared`/`full_kerf`/`nominal`).
+5. Register the typology in `state.params`, `I18N` (`en`, `es`, `nl`), `TYPOLOGY_CONFIG`, `getCurrentModelData()`, and `#typologyTabs` in `index.html`.
 ```

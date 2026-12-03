@@ -147,6 +147,11 @@ const I18N = {
     sec00: '00 / Board & Bit Offset',
     thickness: 'Thickness',
     bitOffset: 'Bit Offset',
+    cutMethod: 'Cut Method',
+    cutShared: 'SHARED (-K/2)',
+    cutOffset: 'OFFSET (-K)',
+    cutNominal: 'NOMINAL (0)',
+    jointFitOk: '100% AUTO-COMPENSATED JOINTS',
     sendHero: 'SEND TO FACTORY (HERO)',
     boardLbl: 'Board',
     bitLbl: 'Bit',
@@ -247,6 +252,11 @@ const I18N = {
     sec00: '00 / Tablero y Fresa',
     thickness: 'Espesor',
     bitOffset: 'Offset Fresa',
+    cutMethod: 'Método de Corte',
+    cutShared: 'COMPARTIDO (-K/2)',
+    cutOffset: 'POR PIEZA (-K)',
+    cutNominal: 'NOMINAL (0)',
+    jointFitOk: 'UNIONES 100% AUTO-COMPENSADAS',
     sendHero: 'ENVIAR A FÁBRICA (HERO)',
     boardLbl: 'Tablero',
     bitLbl: 'Fresa',
@@ -347,6 +357,11 @@ const I18N = {
     sec00: '00 / Plaat & Frees Offset',
     thickness: 'Dikte',
     bitOffset: 'Frees Offset',
+    cutMethod: 'Snijmethode',
+    cutShared: 'GEDEELD (-K/2)',
+    cutOffset: 'PER STUK (-K)',
+    cutNominal: 'NOMINAAL (0)',
+    jointFitOk: '100% GECOMPENSEERDE VERBINDINGEN',
     sendHero: 'VERZEND NAAR FABRIEK (HERO)',
     boardLbl: 'Plaat',
     bitLbl: 'Frees',
@@ -830,13 +845,13 @@ function buildCncFabricationAnalysis(pieces, L, W, kerfWidth, kerfMode) {
       false
     );
     if (piece.holes2D && piece.holes2D.length > 0) {
-      // Pre-compensated mortise hole opening after cutting:
-      piece.offsetHoles2D = piece.holes2D.map((h) =>
-        computeRelativeOffsetPolygon(h, L, W, effectiveKerfForParts, 'all_half', false)
-      );
+      // Finished mortise hole opening in the wood is already pre-sized to match the post-kerf tenon width + 1.0mm slip fit:
+      piece.offsetHoles2D = piece.holes2D.map((h) => h.map(([x, y]) => [x, y]));
+      // CNC Router Bit Centerline Toolpath (02_CUT_INTERIOR_HOLES) is inset by K/2 inside the finished hole opening
+      // so a bit of diameter K removes material right up to the exact finished hole perimeter!
       piece.holes2D.forEach((h) => {
-        const preCompHole = computeRelativeOffsetPolygon(h, L, W, kerfWidth, 'all_half', false);
-        interiorHoleLoops.push({ pieceId: piece.id, pts: preCompHole });
+        const cncPocketCenterline = computeRelativeOffsetPolygon(h, L, W, kerfWidth, 'all_half', false);
+        interiorHoleLoops.push({ pieceId: piece.id, pts: cncPocketCenterline });
       });
     } else {
       piece.offsetHoles2D = null;
@@ -1095,14 +1110,25 @@ function generateChairGeometry() {
     ...sharedToothLineRev
   ];
 
+  // Post-kerf mating compensation (accounts for exact material removed by CNC bit / Saw blade):
+  const { dInt, dExt } = getActiveKerfOffsets();
+  const seatWNet = seatW - dExt - dInt;
+  const toothWNet = Math.max(40, toothW - 2 * dInt);
+  const xMidLeftNet = (-hx + dExt + xSplit - dInt) / 2;
+  const apronNet = getPostKerfRect(-hx, -hy, xSplit, yFrontTop, hx, hy, dInt, dExt);
+  const sideLNet = getPostKerfRect(xSplit, 0, hx, hy, hx, hy, dInt, dExt);
+  const sideRNet = getPostKerfRect(xSplit, -hy, hx, 0, hx, hy, dInt, dExt);
+  const sideWallXNet = seatWNet / 2 + T / 2 + 0.5;
+
   // #02 Combined Backrest + Rear Support Spine with REAL Rectangular Through-Mortise Hole ("Hueco")
-  // at y = ySeatTop + 120 (which corresponds to Y = fixedSeatH - T/2 in 3D!):
+  // Auto-compensated to match exact post-kerf Seat Tenon Tooth width (`toothWNet + 1.0 mm`) x board thickness (`T + 1.0 mm`)!
   const mortiseYCenter = ySeatTop + 120;
-  const mortiseHoleH = T + 4;
+  const mortiseHoleW = toothWNet + 1.0;
+  const mortiseHoleH = T + 1.0;
   const mortiseHoleRect = rectPoly(
-    tx0 - 2,
+    xMidLeftNet - mortiseHoleW / 2,
     mortiseYCenter - mortiseHoleH / 2,
-    tx1 + 2,
+    xMidLeftNet + mortiseHoleW / 2,
     mortiseYCenter + mortiseHoleH / 2
   );
 
@@ -1134,15 +1160,6 @@ function generateChairGeometry() {
 
   const backrestCenterZ = -210;
   const backrestFrontFaceZ = backrestCenterZ + T / 2;
-
-  // Post-kerf mating compensation (accounts for exact material removed by CNC bit / Saw blade):
-  const { dInt, dExt } = getActiveKerfOffsets();
-  const seatWNet = seatW - dExt - dInt;
-  const xMidLeftNet = (-hx + dExt + xSplit - dInt) / 2;
-  const apronNet = getPostKerfRect(-hx, -hy, xSplit, yFrontTop, hx, hy, dInt, dExt);
-  const sideLNet = getPostKerfRect(xSplit, 0, hx, hy, hx, hy, dInt, dExt);
-  const sideRNet = getPostKerfRect(xSplit, -hy, hx, 0, hx, hy, dInt, dExt);
-  const sideWallXNet = seatWNet / 2 + T / 2 + 0.5;
 
   const pieces = [
     {
@@ -1255,16 +1272,23 @@ function generateChairGeometry() {
     }
   ];
 
-  const overallW = seatW + T * 2;
-  const overallH = Math.round(fixedSeatH + 360 * cosR);
+  const nomW = seatW + T * 2;
+  const nomD = fixedDepth;
+  const nomH = Math.round(fixedSeatH + 360 * cosR);
+  const overallW = Math.round(seatWNet + T * 2);
+  const overallD = Math.round(sideLNet.w);
+  const overallH = Math.round(fixedSeatH + (360 - dExt) * cosR);
 
   return {
     pieces,
     handles,
     summaryDims: {
       width: overallW,
-      depth: fixedDepth,
+      depth: overallD,
       height: overallH,
+      nomWidth: nomW,
+      nomDepth: nomD,
+      nomHeight: nomH,
       primaryHeight: fixedSeatH,
       ergonomicNote: seatW <= 720 ? 'MORTISE HOLE JOINT' : 'SOFA · MORTISE JOINT'
     }
@@ -1524,9 +1548,12 @@ function generatePlankChairGeometry() {
     pieces,
     handles: [],
     summaryDims: {
-      width: (seatW + T * 2) + (nChairs - 1) * chairPitchX,
-      depth: plankW * 2,
-      height: legH + backPostH,
+      width: Math.round((seatWNet + T * 2) + (nChairs - 1) * chairPitchX),
+      depth: Math.round(plankWNet * 2),
+      height: Math.round(legHNet + backPostH - dInt),
+      nomWidth: (seatW + T * 2) + (nChairs - 1) * chairPitchX,
+      nomDepth: plankW * 2,
+      nomHeight: legH + backPostH,
       primaryHeight: nChairs,
       ergonomicNote: `${nChairs} CHAIR${nChairs > 1 ? 'S' : ''} · ${pieces.length} PARTS`
     }
@@ -1729,8 +1756,10 @@ function generateStoolGeometry() {
     }
   ];
 
-  const totalSpan = Math.round((hy + spineClearance) * 2);
-  const totalH = Math.round(hx + T);
+  const totalSpan = Math.round((hyNet + spineClearance) * 2);
+  const totalH = Math.round(hxNet + T);
+  const nomSpan = Math.round((hy + T / 2 + 0.5) * 2);
+  const nomH = Math.round(hx + T);
 
   return {
     pieces,
@@ -1739,6 +1768,9 @@ function generateStoolGeometry() {
       width: totalSpan,
       depth: totalSpan,
       height: totalH,
+      nomWidth: nomSpan,
+      nomDepth: nomSpan,
+      nomHeight: nomH,
       primaryHeight: totalH,
       ergonomicNote: '9 PARTS · ZERO WASTE'
     }
@@ -2034,10 +2066,13 @@ function generateConcentricTableGeometry() {
     pieces,
     handles,
     summaryDims: {
-      width: tx1 * 2,
-      depth: ty1 * 2,
-      height: actualLegH + T,
-      primaryHeight: actualLegH + T,
+      width: Math.round((tx1 - dInt) * 2),
+      depth: Math.round((ty1 - dInt) * 2),
+      height: Math.round(actualLegHNet + T),
+      nomWidth: tx1 * 2,
+      nomDepth: ty1 * 2,
+      nomHeight: actualLegH + T,
+      primaryHeight: Math.round(actualLegHNet + T),
       ergonomicNote: `7 PARTS · R${rFillet}MM FILLETS`
     }
   };
@@ -2136,13 +2171,14 @@ function generateCrossLegTableGeometry() {
     [hx, -hy + cornerBevel]
   ];
 
-  const { dInt } = getActiveKerfOffsets();
+  const { dInt, dExt } = getActiveKerfOffsets();
   const D = Math.hypot(armSpanX, armSpanY);
   const D2 = D * D;
   const c = armSpanX / D;
   const s = armSpanY / D;
   const legApexH = Math.round((armSpanX * armSpanY) / D);
   const tableTopY = Math.round(legApexH - dInt - 36);
+  const nomTableTopY = Math.round(legApexH - 36);
 
   const p1X = -hx + (armSpanX * armSpanY * armSpanY) / D2;
   const p1Y = hy - (armSpanX * armSpanX * armSpanY) / D2;
@@ -2216,9 +2252,12 @@ function generateCrossLegTableGeometry() {
     pieces,
     handles,
     summaryDims: {
-      width: L,
-      depth: W,
+      width: Math.round(L - 2 * dExt),
+      depth: Math.round(W - 2 * dExt),
       height: tableTopY + T,
+      nomWidth: L,
+      nomDepth: W,
+      nomHeight: nomTableTopY + T,
       primaryHeight: tableTopY + T,
       ergonomicNote: '3 PARTS · X-CROWN TABLE'
     }
@@ -2407,8 +2446,11 @@ function generateShelfGeometry() {
     handles,
     summaryDims: {
       width: Math.round(totalBookcaseSpanX + T),
-      depth: Math.round(shelfD + zigAmp),
-      height: totalHeight,
+      depth: Math.round(shelfD - dInt + zigAmp),
+      height: Math.round(totalHeightNet),
+      nomWidth: Math.round(shelfW + nFins * T),
+      nomDepth: Math.round(shelfD + zigAmp),
+      nomHeight: totalHeight,
       primaryHeight: spacing,
       ergonomicNote: `${nFins} SOLID FINS · ${nShelves * nBays} BAY SEGMENTS`
     }
@@ -2748,10 +2790,13 @@ function generateCabinetGeometry() {
       pieces,
       handles,
       summaryDims: {
-        width: cabW + T * 2,
-        depth: cabD,
-        height: cabH,
-        primaryHeight: cabH,
+        width: Math.round(cabWNet + T * 2),
+        depth: Math.round(cabDNet),
+        height: Math.round(cabHNet),
+        nomWidth: cabW + T * 2,
+        nomDepth: cabD,
+        nomHeight: cabH,
+        primaryHeight: Math.round(cabHNet),
         ergonomicNote: `1 STD SHEET 122×244 · 25MM INSET`
       }
     };
@@ -3089,10 +3134,13 @@ function generateCabinetGeometry() {
       pieces,
       handles,
       summaryDims: {
-        width: cabW + T * 2,
-        depth: cabD,
-        height: cabH,
-        primaryHeight: cabH,
+        width: Math.round(cabWNet + T * 2),
+        depth: Math.round(cabDNet),
+        height: Math.round(cabHNet),
+        nomWidth: cabW + T * 2,
+        nomDepth: cabD,
+        nomHeight: cabH,
+        primaryHeight: Math.round(cabHNet),
         ergonomicNote: `2 STD SHEETS 122×244 · 25MM INSET`
       }
     };
@@ -3217,13 +3265,18 @@ function generateCurvedWallGeometry() {
 
   const modeNames = { 1: 'FLOW ARRAY', 2: 'ALTERNATING A/B', 3: 'MIRROR RIPPLE' };
 
+  const { dInt, dExt } = getActiveKerfOffsets();
+
   return {
     pieces,
     handles,
     summaryDims: {
       width: wallSpanX + T,
-      depth: Math.round(pairW / 2 + amp),
-      height: wallH,
+      depth: Math.round(pairW / 2 - dInt + amp),
+      height: Math.round(wallH - 2 * dExt),
+      nomWidth: wallSpanX + T,
+      nomDepth: Math.round(pairW / 2 + amp),
+      nomHeight: wallH,
       primaryHeight: totalSlats,
       ergonomicNote: `${totalSlats} SLATS · ${modeNames[mode]}`
     }
@@ -4097,6 +4150,10 @@ function applyLanguageUI() {
   setTxt('lblSec00Title', dict.sec00);
   setTxt('lblThickness', dict.thickness);
   setTxt('lblBitDiameter', dict.bitOffset);
+  setTxt('lblCutMethod', dict.cutMethod);
+  setTxt('btnCutShared', dict.cutShared);
+  setTxt('btnCutOffset', dict.cutOffset);
+  setTxt('btnCutNominal', dict.cutNominal);
   setTxt('lblSidebarSendFactory', dict.sendHero);
   setTxt('lblLayerExt', dict.layerExt);
   setTxt('lblLayerInt', dict.layerInt);
@@ -4197,11 +4254,35 @@ const btnToggleLayerExt = document.getElementById('btnToggleLayerExt');
 const btnToggleLayerInt = document.getElementById('btnToggleLayerInt');
 const btnToggleLayerOff = document.getElementById('btnToggleLayerOff');
 
+function getActiveCutMethodKey() {
+  if (state.fitCompMode === 'expand_nominal') return 'nominal';
+  return state.kerfMode === 'full_kerf' ? 'full_kerf' : 'shared';
+}
+
+function setActiveCutMethodKey(methodKey) {
+  if (methodKey === 'nominal') {
+    state.kerfMode = 'shared';
+    state.fitCompMode = 'expand_nominal';
+  } else if (methodKey === 'full_kerf') {
+    state.kerfMode = 'full_kerf';
+    state.fitCompMode = 'auto_tighten';
+  } else {
+    state.kerfMode = 'shared';
+    state.fitCompMode = 'auto_tighten';
+  }
+}
+
 function syncKerfDisplay() {
   if (!WOODX_CONFIG.allowedBitsMm.includes(Math.round(state.kerfWidth))) {
     state.kerfWidth = WOODX_CONFIG.defaultBitMm;
   }
-  const rel = state.kerfWidth / 2;
+  const cutKey = getActiveCutMethodKey();
+  const rel =
+    cutKey === 'nominal'
+      ? 0
+      : cutKey === 'full_kerf'
+      ? state.kerfWidth
+      : state.kerfWidth / 2;
   const valKerfEl = document.getElementById('valKerf');
   if (valKerfEl) {
     valKerfEl.textContent = `${state.kerfWidth.toFixed(0)} mm (-${rel.toFixed(0)} mm)`;
@@ -4213,6 +4294,12 @@ function syncKerfDisplay() {
   document.querySelectorAll('#shopBitButtons [data-shop-bit]').forEach((btn) => {
     const bVal = parseFloat(btn.getAttribute('data-shop-bit'));
     btn.classList.toggle('active', Math.abs(bVal - state.kerfWidth) < 0.2);
+  });
+  document.querySelectorAll('#cutMethodButtons [data-cut-method]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-cut-method') === cutKey);
+  });
+  document.querySelectorAll('#shopCutMethodButtons [data-shop-cut]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-shop-cut') === cutKey);
   });
 }
 
@@ -4233,6 +4320,23 @@ document.querySelectorAll('#bitFixedButtons [data-bit]').forEach((btn) => {
 document.querySelectorAll('#shopBitButtons [data-shop-bit]').forEach((btn) => {
   btn.addEventListener('click', () => {
     state.kerfWidth = parseFloat(btn.getAttribute('data-shop-bit')) || WOODX_CONFIG.defaultBitMm;
+    syncKerfDisplay();
+    rebuildSceneAndSheet();
+    buildShopDrawingBlueprint();
+  });
+});
+
+document.querySelectorAll('#cutMethodButtons [data-cut-method]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setActiveCutMethodKey(btn.getAttribute('data-cut-method') || 'shared');
+    syncKerfDisplay();
+    rebuildSceneAndSheet();
+  });
+});
+
+document.querySelectorAll('#shopCutMethodButtons [data-shop-cut]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setActiveCutMethodKey(btn.getAttribute('data-shop-cut') || 'shared');
     syncKerfDisplay();
     rebuildSceneAndSheet();
     buildShopDrawingBlueprint();
@@ -4342,6 +4446,14 @@ function loadStateFromURL() {
   const kf = parseFloat(params.get('kerf'));
   if (!Number.isNaN(kf) && [6, 10, 12].includes(Math.round(kf))) {
     state.kerfWidth = Math.round(kf);
+  }
+  const kmode = params.get('kmode');
+  if (kmode === 'full_kerf' || kmode === 'shared') {
+    state.kerfMode = kmode;
+  }
+  const fcomp = params.get('fcomp');
+  if (fcomp === 'expand_nominal' || fcomp === 'auto_tighten') {
+    state.fitCompMode = fcomp;
   }
   syncKerfDisplay();
 
@@ -5014,7 +5126,7 @@ function buildShopDrawing2DSvg(pieces, L, W, cnc) {
   return s;
 }
 
-function buildShopDrawingBlueprint() {
+function buildShopDrawingBlueprint(cachedSnapshot3D = null) {
   const L = state.sheetL;
   const W = state.sheetW;
   const T = state.thickness;
@@ -5026,17 +5138,35 @@ function buildShopDrawingBlueprint() {
   const tabTitle = (dict.tabs && dict.tabs[state.typology]) || cfg.title;
   const cnc = currentCncAnalysis || buildCncFabricationAnalysis(pieces, L, W, K, state.kerfMode);
 
-  let snapshotAssembled3D = '';
-  try {
-    state.assembly = 1.0;
-    render3DFurniture(pieces);
-    renderer.render(scene, camera);
-    snapshotAssembled3D = renderer.domElement.toDataURL('image/png');
-  } catch (_) {
-    snapshotAssembled3D = '';
+  let snapshotAssembled3D = cachedSnapshot3D || '';
+  if (!snapshotAssembled3D) {
+    try {
+      state.assembly = 1.0;
+      render3DFurniture(pieces);
+      renderer.render(scene, camera);
+      snapshotAssembled3D = renderer.domElement.toDataURL('image/png');
+    } catch (_) {
+      snapshotAssembled3D = '';
+    }
   }
 
-  const relOffset = K / 2;
+  const cutKey = getActiveCutMethodKey();
+  const relOffset =
+    cutKey === 'nominal'
+      ? 0
+      : cutKey === 'full_kerf'
+      ? K
+      : K / 2;
+  const cutMethodLabel =
+    cutKey === 'nominal'
+      ? tStr('cutNominal')
+      : cutKey === 'full_kerf'
+      ? tStr('cutOffset')
+      : tStr('cutShared');
+
+  const nomW = summaryDims.nomWidth || summaryDims.width;
+  const nomD = summaryDims.nomDepth || summaryDims.depth;
+  const nomH = summaryDims.nomHeight || summaryDims.height;
 
   const svg2DPlan = buildShopDrawing2DSvg(pieces, L, W, cnc);
   const archPlansAndSectionsHtml = buildArchitecturalPlansAndSectionsHtml(
@@ -5051,13 +5181,13 @@ function buildShopDrawingBlueprint() {
   const rowsHtml = pieces
     .map((p, idx) => {
       const num = String(idx + 1).padStart(2, '0');
-      const [nomW, nomH] = p.nominalBox || [0, 0];
+      const [pNomW, pNomH] = p.nominalBox || [0, 0];
       const [offW, offH] = p.offsetBox || [0, 0];
       return `
         <tr>
           <td><strong>#${num}</strong></td>
           <td><span style="display:inline-block;width:10px;height:10px;background:${p.color};border:1px solid #141414;margin-right:6px;"></span><strong>${p.name}</strong></td>
-          <td>${Math.round(nomW)} × ${Math.round(nomH)} × ${T} mm</td>
+          <td>${Math.round(pNomW)} × ${Math.round(pNomH)} × ${T} mm</td>
           <td><strong>${offW.toFixed(1)} × ${offH.toFixed(1)} × ${T} mm</strong></td>
         </tr>
       `;
@@ -5070,6 +5200,7 @@ function buildShopDrawingBlueprint() {
         <h2>WOOD-X // ${tabTitle.toUpperCase()}</h2>
         <p style="margin-top:4px;color:#141414;">
           <strong>${summaryDims.width} × ${summaryDims.depth} × ${summaryDims.height} mm</strong>
+          <span style="margin-left:10px;color:#666;">(NOMINAL: ${nomW} × ${nomD} × ${nomH} mm · ${tStr('jointFitOk')})</span>
         </p>
       </div>
       <div class="shop-banner-specs">
@@ -5078,8 +5209,8 @@ function buildShopDrawingBlueprint() {
           <strong>${L} × ${W} × ${T} mm</strong>
         </div>
         <div class="shop-spec-cell">
-          <span>${tStr('bitOffset').toUpperCase()}</span>
-          <strong>${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm)</strong>
+          <span>${tStr('bitOffset').toUpperCase()} &amp; ${tStr('cutMethod').toUpperCase()}</span>
+          <strong>${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm) · ${cutMethodLabel}</strong>
         </div>
       </div>
     </div>
@@ -5132,6 +5263,7 @@ function buildShopDrawingBlueprint() {
       </table>
     </div>
   `;
+  return snapshotAssembled3D;
 }
 
 function openShopDrawingModal() {
@@ -5168,45 +5300,43 @@ document.getElementById('btnPrintShopPDF').addEventListener('click', () => {
 });
 
 function downloadShopDrawingHtmlFile() {
-  buildShopDrawingBlueprint();
+  const baseSnapshot3D = buildShopDrawingBlueprint();
   const cfg = TYPOLOGY_CONFIG[state.typology];
   const savedKerf = state.kerfWidth;
+  const savedCutKey = getActiveCutMethodKey();
+  const cutMethods = ['shared', 'full_kerf', 'nominal'];
 
-  // Pre-build 1:1 CNC DXF files & execution dimension maps for all 3 factory bits (6, 10, 12 mm)
-  // so the factory can switch the CNC bit directly inside the standalone interactive HTML file!
-  const factoryBitPackages = {};
+  // Pre-build complete interactive sheet HTML (2D board SVG + 4 plan sections + 2 vertical sections + parts table)
+  // AND 1:1 CNC DXF files for every combination of Bit (6, 10, 12 mm) x Cut Method (shared, full_kerf, nominal)
+  // so the factory can switch BOTH the CNC Bit and the Cutting Method live inside this single HTML file!
+  const factoryPackages = {};
   for (const bitVal of WOODX_CONFIG.allowedBitsMm) {
-    state.kerfWidth = bitVal;
-    rebuildSceneAndSheet();
-    const { dxf, filename } = generateCurrentDxfContentAndFilename();
-    const partDims = currentPiecesData.map((p, idx) => {
-      const [nomW, nomH] = p.nominalBox || [0, 0];
-      const [offW, offH] = p.offsetBox || [0, 0];
-      return {
-        num: String(idx + 1).padStart(2, '0'),
-        name: p.name,
-        color: p.color,
-        nom: `${Math.round(nomW)} × ${Math.round(nomH)} × ${state.thickness} mm`,
-        exec: `${offW.toFixed(1)} × ${offH.toFixed(1)} × ${state.thickness} mm`
+    for (const cKey of cutMethods) {
+      state.kerfWidth = bitVal;
+      setActiveCutMethodKey(cKey);
+      rebuildSceneAndSheet();
+      buildShopDrawingBlueprint(baseSnapshot3D);
+      const { dxf, filename } = generateCurrentDxfContentAndFilename();
+      const pkgKey = `${bitVal}_${cKey}`;
+      factoryPackages[pkgKey] = {
+        bit: bitVal,
+        cutMethod: cKey,
+        dxfFilename: filename,
+        dxfContent: dxf,
+        sheetHtml: shopDrawingSheet.innerHTML
       };
-    });
-    factoryBitPackages[bitVal] = {
-      bit: bitVal,
-      relOffset: bitVal / 2,
-      dxfFilename: filename,
-      dxfContent: dxf,
-      partDims
-    };
+    }
   }
 
-  // Restore original bit
+  // Restore original state
   state.kerfWidth = savedKerf;
+  setActiveCutMethodKey(savedCutKey);
   syncKerfDisplay();
   rebuildSceneAndSheet();
-  buildShopDrawingBlueprint();
+  buildShopDrawingBlueprint(baseSnapshot3D);
 
   const studioEditUrl = generateShareableURL(false);
-  const embeddedPackagesJson = JSON.stringify(factoryBitPackages).replace(/<\//g, '<\\/');
+  const embeddedPackagesJson = JSON.stringify(factoryPackages).replace(/<\//g, '<\\/');
 
   const standaloneHtml = `<!DOCTYPE html>
 <html lang="${state.lang}">
@@ -5256,50 +5386,58 @@ function downloadShopDrawingHtmlFile() {
 </head>
 <body>
   <div class="print-bar">
-    <span>WOOD-X // INTERACTIVE FACTORY BLUEPRINT &amp; EMBEDDED 1:1 CNC DXF</span>
+    <span>WOOD-X // INTERACTIVE FACTORY CONSOLE (PLANS + BIT + CUT METHOD + 1:1 DXF)</span>
     <div class="print-bar-actions">
-      <div class="bit-group" title="Factory CNC Bit Override">
-        <button type="button" class="bit-btn ${savedKerf === 6 ? 'active' : ''}" onclick="setFactoryBit(6)" id="btnBit6">BIT 6mm</button>
-        <button type="button" class="bit-btn ${savedKerf === 10 ? 'active' : ''}" onclick="setFactoryBit(10)" id="btnBit10">BIT 10mm</button>
-        <button type="button" class="bit-btn ${savedKerf === 12 ? 'active' : ''}" onclick="setFactoryBit(12)" id="btnBit12">BIT 12mm</button>
+      <div class="bit-group" title="Factory CNC Bit Diameter">
+        <button type="button" class="bit-btn ${savedKerf === 6 ? 'active' : ''}" onclick="setFactoryBit(6)" id="btnBit6">6mm</button>
+        <button type="button" class="bit-btn ${savedKerf === 10 ? 'active' : ''}" onclick="setFactoryBit(10)" id="btnBit10">10mm</button>
+        <button type="button" class="bit-btn ${savedKerf === 12 ? 'active' : ''}" onclick="setFactoryBit(12)" id="btnBit12">12mm</button>
+      </div>
+      <div class="bit-group" title="Factory Cutting Method">
+        <button type="button" class="bit-btn ${savedCutKey === 'shared' ? 'active' : ''}" onclick="setFactoryCut('shared')" id="btnCut_shared">${tStr('cutShared')}</button>
+        <button type="button" class="bit-btn ${savedCutKey === 'full_kerf' ? 'active' : ''}" onclick="setFactoryCut('full_kerf')" id="btnCut_full_kerf">${tStr('cutOffset')}</button>
+        <button type="button" class="bit-btn ${savedCutKey === 'nominal' ? 'active' : ''}" onclick="setFactoryCut('nominal')" id="btnCut_nominal">${tStr('cutNominal')}</button>
       </div>
       <button type="button" class="dxf-btn" onclick="downloadEmbeddedDxf()">DOWNLOAD 1:1 CNC .DXF</button>
-      <a class="studio-btn" href="${studioEditUrl}" target="_blank" rel="noopener">OPEN IN 3D/2D STUDIO</a>
+      <a class="studio-btn" href="${studioEditUrl}" target="_blank" rel="noopener">3D/2D STUDIO</a>
       <button type="button" class="print-btn" onclick="window.print()">SAVE PDF</button>
     </div>
   </div>
-  <div class="shop-sheet">${shopDrawingSheet.innerHTML}</div>
+  <div class="shop-sheet" id="interactiveShopSheet">${shopDrawingSheet.innerHTML}</div>
   <script>
-    const BIT_PACKAGES = ${embeddedPackagesJson};
+    const PACKAGES = ${embeddedPackagesJson};
     let activeBit = ${savedKerf};
+    let activeCut = '${savedCutKey}';
 
-    function setFactoryBit(bit) {
-      if (!BIT_PACKAGES[bit]) return;
-      activeBit = bit;
+    function refreshFactorySheet() {
       [6, 10, 12].forEach(b => {
         const btn = document.getElementById('btnBit' + b);
-        if (btn) btn.classList.toggle('active', b === bit);
+        if (btn) btn.classList.toggle('active', b === activeBit);
       });
-      const pkg = BIT_PACKAGES[bit];
-      const specCells = document.querySelectorAll('.shop-spec-cell strong');
-      if (specCells.length >= 2) {
-        specCells[1].textContent = pkg.bit + ' mm (-' + pkg.relOffset + ' mm)';
-      }
-      const tbody = document.querySelector('.shop-table tbody');
-      if (tbody) {
-        tbody.innerHTML = pkg.partDims.map(p =>
-          '<tr>' +
-            '<td><strong>#' + p.num + '</strong></td>' +
-            '<td><span style="display:inline-block;width:10px;height:10px;background:' + p.color + ';border:1px solid #141414;margin-right:6px;"></span><strong>' + p.name + '</strong></td>' +
-            '<td>' + p.nom + '</td>' +
-            '<td><strong>' + p.exec + '</strong></td>' +
-          '</tr>'
-        ).join('');
+      ['shared', 'full_kerf', 'nominal'].forEach(c => {
+        const btn = document.getElementById('btnCut_' + c);
+        if (btn) btn.classList.toggle('active', c === activeCut);
+      });
+      const pkg = PACKAGES[activeBit + '_' + activeCut];
+      if (!pkg) return;
+      const sheetEl = document.getElementById('interactiveShopSheet');
+      if (sheetEl) {
+        sheetEl.innerHTML = pkg.sheetHtml;
       }
     }
 
+    function setFactoryBit(bit) {
+      activeBit = bit;
+      refreshFactorySheet();
+    }
+
+    function setFactoryCut(cutMode) {
+      activeCut = cutMode;
+      refreshFactorySheet();
+    }
+
     function downloadEmbeddedDxf() {
-      const pkg = BIT_PACKAGES[activeBit] || BIT_PACKAGES[6];
+      const pkg = PACKAGES[activeBit + '_' + activeCut] || PACKAGES['6_shared'];
       const blob = new Blob([pkg.dxfContent], { type: 'application/dxf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -5497,13 +5635,16 @@ function buildFactoryExecutionDossier() {
 
   const bInfo = getRequiredBoardsInfo(L, W, qty);
   const shareBlueprintUrl = generateShareableURL(true);
-  const shareStudioEditUrl = generateShareableURL(false);
-  const urlBit6 = generateShareableURL(true, 6);
-  const urlBit10 = generateShareableURL(true, 10);
-  const urlBit12 = generateShareableURL(true, 12);
   const { dxf: dxfContent, filename: dxfFilename } = generateCurrentDxfContentAndFilename();
   const htmlPlanFilename = `wood-x-shop-drawing-${state.typology}-${L}x${W}mm.html`;
   const locTitle = (I18N[state.lang] && I18N[state.lang].tabs && I18N[state.lang].tabs[state.typology]) || cfg.title;
+  const cutKey = getActiveCutMethodKey();
+  const cutMethodLabel =
+    cutKey === 'nominal'
+      ? tStr('cutNominal')
+      : cutKey === 'full_kerf'
+      ? tStr('cutOffset')
+      : tStr('cutShared');
 
   if (factoryMaterialSummaryCards) {
     factoryMaterialSummaryCards.innerHTML = `
@@ -5516,50 +5657,30 @@ function buildFactoryExecutionDossier() {
         <strong>${dims.width} × ${dims.depth} × ${dims.height} mm</strong>
       </div>
       <div class="factory-mat-pill">
-        <span>BIT OFFSET</span>
-        <strong>${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm)</strong>
+        <span>BIT &amp; CUT METHOD</span>
+        <strong>${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm) · ${cutMethodLabel}</strong>
       </div>
     `;
   }
 
-  const cutListLines = pieces
-    .map((p, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
-      const [offW, offH] = p.offsetBox || [0, 0];
-      return `  #${num} ${p.name}: ${offW.toFixed(0)} × ${offH.toFixed(0)} × ${T} mm`;
-    })
-    .join('\n');
+  const subject = `[WOOD-X -> HERO] ${locTitle} (${qty}x) — ${L}x${W}x${T}mm`;
 
-  const subject = `[WOOD-X -> HERO] ${locTitle} (${qty}x) — ${L}x${W}x${T}mm — DXF & Plans`;
-
-  const body = `HERO FACTORY — WOOD-X CNC ORDER & DXF
-==================================================
-1. INTERACTIVE BLUEPRINT & 1:1 CNC .DXF (CURRENT BIT ${K}mm):
+  // Clean, minimal email with 1 single interactive link + 1 single self-contained HTML file
+  const body = `HERO FACTORY — WOOD-X ORDER
+--------------------------------------------------
+1. INTERACTIVE FACTORY BLUEPRINT & 1:1 CNC .DXF:
 ${shareBlueprintUrl}
+(Open this link or the attached ${htmlPlanFilename} to change Bit 6/10/12mm, change Cut Method, view Plans & download the 1:1 .DXF)
 
-2. FACTORY BIT OVERRIDE & 3D/2D STUDIO EDITOR (KEEPING CLIENT DIMENSIONS ${dims.width}×${dims.depth}×${dims.height} mm):
-- Cut with 6 mm Bit (-3 mm/edge): ${urlBit6}
-- Cut with 10 mm Bit (-5 mm/edge): ${urlBit10}
-- Cut with 12 mm Bit (-6 mm/edge): ${urlBit12}
-- Edit Thickness / Parameters in 3D Studio: ${shareStudioEditUrl}
+2. CLIENT:
+${clientName} (${clientEmail}) | Qty: ${qty} | Notes: ${deliveryNotes}
 
-3. CLIENT:
-- Name: ${clientName} (${clientEmail})
-- Qty: ${qty} | Notes: ${deliveryNotes}
-
-4. MATERIAL & EXECUTION DIMENSIONS:
-- Furniture: ${locTitle}
+3. MATERIAL & EXECUTION SIZE:
+- Model: ${locTitle}
 - Board: ${L} × ${W} × ${T} mm (${bInfo.totalStdSheets}× std 122×244 cm)
-- Size: W ${dims.width} × D ${dims.depth} × H ${dims.height} mm
-- Bit Offset: ${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm/side)
-
-5. PARTS (${pieces.length}):
-${cutListLines}
-
-6. FILES FOR FACTORY:
-- 1:1 CNC DXF: ${dxfFilename}
-- Interactive Blueprint & Assembly HTML/PDF (includes embedded 6/10/12mm DXF): ${htmlPlanFilename}
-==================================================`;
+- Execution Size: ${dims.width} × ${dims.depth} × ${dims.height} mm (Nominal: ${dims.nomWidth || dims.width} × ${dims.nomDepth || dims.depth} × ${dims.nomHeight || dims.height} mm)
+- Cut Setup: Bit ${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm) · ${cutMethodLabel}
+--------------------------------------------------`;
 
   const compactMailBody = body;
 
@@ -5567,7 +5688,7 @@ ${cutListLines}
     textareaFactoryDossier.value = body;
   }
 
-  return { factoryEmail, clientName, clientEmail, qty, cfg, L, W, T, K, bInfo, dims, shareBlueprintUrl, shareStudioEditUrl, urlBit6, urlBit10, urlBit12, subject, body, compactMailBody, dxfContent, dxfFilename, htmlPlanFilename };
+  return { factoryEmail, clientName, clientEmail, qty, cfg, L, W, T, K, bInfo, dims, shareBlueprintUrl, subject, body, compactMailBody, dxfContent, dxfFilename, htmlPlanFilename };
 }
 
 function openFactoryModal() {
@@ -5629,16 +5750,13 @@ document.getElementById('btnFactoryCopySpec').addEventListener('click', () => {
   }
 });
 
-// Direct HTTP Email Dispatch via FormSubmit AJAX + Automatic DXF & Blueprint Download + Mailto Fallback:
+// Direct HTTP Email Dispatch via FormSubmit AJAX + Single Interactive HTML Blueprint Download + Mailto Fallback:
 const btnFactoryDirectSend = document.getElementById('btnFactoryDirectSend');
 if (btnFactoryDirectSend) {
   btnFactoryDirectSend.addEventListener('click', async () => {
     const info = buildFactoryExecutionDossier();
-    // 1. Download DXF & HTML Blueprint locally so client/factory also has the raw files immediately
-    downloadCurrentDxfFile();
-    setTimeout(() => {
-      downloadShopDrawingHtmlFile();
-    }, 250);
+    // Download ONLY the single all-in-one interactive HTML file (which embeds all plans, bit/cut-method switchers & 1:1 DXF!)
+    downloadShopDrawingHtmlFile();
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(info.body).catch(() => {});
@@ -5646,7 +5764,7 @@ if (btnFactoryDirectSend) {
 
     if (factoryStatusBanner) {
       factoryStatusBanner.hidden = false;
-      factoryStatusBanner.innerHTML = `<strong>Sending Execution Order directly to ${info.factoryEmail}...</strong> (Also downloaded <code>${info.dxfFilename}</code> &amp; <code>${info.htmlPlanFilename}</code>)`;
+      factoryStatusBanner.innerHTML = `<strong>Sending Order to ${info.factoryEmail}...</strong> (Downloaded interactive <code>${info.htmlPlanFilename}</code> with embedded 1:1 DXF)`;
     }
 
     try {
@@ -5659,19 +5777,13 @@ if (btnFactoryDirectSend) {
         body: JSON.stringify({
           _subject: info.subject,
           _template: 'box',
-          client_project: info.clientName,
-          client_email: info.clientEmail,
-          quantity: `${info.qty} unit(s)`,
+          interactive_factory_link: info.shareBlueprintUrl,
+          client: `${info.clientName} (${info.clientEmail})`,
+          quantity: `${info.qty}`,
           furniture_model: info.cfg.title,
-          required_stock_boards: `${info.bInfo.totalStdSheets}x Std 122x244cm (${info.L}x${info.W}x${info.T} mm · ${info.bInfo.totalAreaM2} m² · ~${info.bInfo.approxWeightKg} kg)`,
-          assembled_dimensions: `W ${info.dims.width} x D ${info.dims.depth} x H ${info.dims.height} mm`,
-          cnc_bit_offset: `Bit Ø ${info.K} mm (Relative Offset -${(info.K / 2).toFixed(1)} mm/edge)`,
-          direct_blueprint_and_dxf_link: info.shareBlueprintUrl,
-          factory_cut_with_6mm_bit_link: info.urlBit6,
-          factory_cut_with_10mm_bit_link: info.urlBit10,
-          factory_cut_with_12mm_bit_link: info.urlBit12,
-          factory_edit_in_3d_studio_link: info.shareStudioEditUrl,
-          execution_dossier: info.body,
+          board_required: `${info.bInfo.totalStdSheets}x (${info.L}x${info.W}x${info.T} mm)`,
+          execution_size: `${info.dims.width} x ${info.dims.depth} x ${info.dims.height} mm`,
+          order_summary: info.body,
           cnc_dxf_filename: info.dxfFilename,
           cnc_dxf_1to1_content: info.dxfContent
         })
@@ -5680,8 +5792,8 @@ if (btnFactoryDirectSend) {
       if (resp.ok) {
         if (factoryStatusBanner) {
           factoryStatusBanner.innerHTML = `
-            <strong>Order Sent Directly to ${info.factoryEmail}!</strong><br/>
-            The full Material Specification, Cut List, and Direct 1:1 DXF/Plans Link have been dispatched, and <code>${info.dxfFilename}</code> + <code>${info.htmlPlanFilename}</code> were downloaded to your computer.
+            <strong>Order Sent to ${info.factoryEmail}!</strong><br/>
+            Also downloaded <code>${info.htmlPlanFilename}</code> (open it to switch Bit, Cut Method &amp; download the 1:1 <code>.DXF</code>).
           `;
         }
         return;
@@ -5690,25 +5802,21 @@ if (btnFactoryDirectSend) {
       // Fallback to mailto below if offline or blocked
     }
 
-    // Fallback: open default email client with compact body that never exceeds URL length limits
     const mailtoUrl = `mailto:${encodeURIComponent(info.factoryEmail)}?subject=${encodeURIComponent(info.subject)}&body=${encodeURIComponent(info.compactMailBody)}`;
     window.location.href = mailtoUrl;
 
     if (factoryStatusBanner) {
       factoryStatusBanner.innerHTML = `
-        <strong>Email Client Opened for ${info.factoryEmail}!</strong><br/>
-        Downloaded <code>${info.dxfFilename}</code> (DXF) &amp; <code>${info.htmlPlanFilename}</code> (Plans). Attach both files to the email window and press Send!
+        <strong>Email Opened for ${info.factoryEmail}!</strong><br/>
+        Attach the downloaded interactive file <code>${info.htmlPlanFilename}</code> (which contains all Plans + 1:1 DXF) and press Send.
       `;
     }
   });
 }
 
 document.getElementById('btnFactorySendMailto').addEventListener('click', () => {
-  const { factoryEmail, subject, body, compactMailBody, dxfFilename, htmlPlanFilename } = buildFactoryExecutionDossier();
-  downloadCurrentDxfFile();
-  setTimeout(() => {
-    downloadShopDrawingHtmlFile();
-  }, 250);
+  const { factoryEmail, subject, body, compactMailBody, htmlPlanFilename } = buildFactoryExecutionDossier();
+  downloadShopDrawingHtmlFile();
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(body).catch(() => {});
@@ -5725,18 +5833,14 @@ document.getElementById('btnFactorySendMailto').addEventListener('click', () => 
     factoryStatusBanner.hidden = false;
     factoryStatusBanner.innerHTML = `
       <strong>Email App Opened for ${factoryEmail}!</strong><br/>
-      1. Downloaded <code>${dxfFilename}</code> (1:1 DXF) &amp; <code>${htmlPlanFilename}</code> (Architectural Plans/PDF).<br/>
-      2. Full execution dossier is also copied to your clipboard. Attach the two downloaded files and hit Send!
+      Attach the single downloaded file <code>${htmlPlanFilename}</code> (includes Plans, Bit/Cut Method selector &amp; 1:1 DXF) and press Send.
     `;
   }
 });
 
 document.getElementById('btnFactorySendGmail').addEventListener('click', () => {
-  const { factoryEmail, subject, compactMailBody, dxfFilename, htmlPlanFilename } = buildFactoryExecutionDossier();
-  downloadCurrentDxfFile();
-  setTimeout(() => {
-    downloadShopDrawingHtmlFile();
-  }, 250);
+  const { factoryEmail, subject, compactMailBody, htmlPlanFilename } = buildFactoryExecutionDossier();
+  downloadShopDrawingHtmlFile();
 
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(factoryEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(compactMailBody)}`;
   window.open(gmailUrl, '_blank', 'noopener');
@@ -5744,8 +5848,8 @@ document.getElementById('btnFactorySendGmail').addEventListener('click', () => {
   if (factoryStatusBanner) {
     factoryStatusBanner.hidden = false;
     factoryStatusBanner.innerHTML = `
-      <strong>Gmail Compose Opened for ${factoryEmail}!</strong><br/>
-      Downloaded <code>${dxfFilename}</code> &amp; <code>${htmlPlanFilename}</code>. Drag both files into the Gmail window and click Send.
+      <strong>Gmail Opened for ${factoryEmail}!</strong><br/>
+      Attach the single downloaded file <code>${htmlPlanFilename}</code> (includes Plans, Bit/Cut Method selector &amp; 1:1 DXF) and click Send.
     `;
   }
 });

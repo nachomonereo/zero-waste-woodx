@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
   <script type="importmap">
     {
       "imports": {
@@ -163,6 +163,17 @@
             <button type="button" class="mini-btn" data-bit="12">12 mm</button>
           </div>
         </div>
+
+        <div class="control-group" style="margin-top: 10px;">
+          <div class="control-label">
+            <label id="lblCutMethod">Cut Method</label>
+          </div>
+          <div class="mini-btns" id="cutMethodButtons" style="grid-template-columns: repeat(3, 1fr);">
+            <button type="button" class="mini-btn active" data-cut-method="shared" id="btnCutShared">SHARED (-K/2)</button>
+            <button type="button" class="mini-btn" data-cut-method="full_kerf" id="btnCutOffset">OFFSET (-K)</button>
+            <button type="button" class="mini-btn" data-cut-method="nominal" id="btnCutNominal">NOMINAL (0)</button>
+          </div>
+        </div>
       </div>
 
       <!-- SEND TO HERO FACTORY -->
@@ -267,16 +278,21 @@
           </div>
         </div>
         <div class="shop-topbar-actions">
-          <div class="mini-btns" id="shopBitButtons" style="display:flex;gap:4px;margin-right:6px;" title="Factory Bit Override">
-            <button type="button" class="mini-btn" data-shop-bit="6" style="padding:5px 8px;">BIT 6mm</button>
-            <button type="button" class="mini-btn" data-shop-bit="10" style="padding:5px 8px;">BIT 10mm</button>
-            <button type="button" class="mini-btn" data-shop-bit="12" style="padding:5px 8px;">BIT 12mm</button>
+          <div class="mini-btns" id="shopBitButtons" style="display:flex;gap:4px;margin-right:4px;" title="Factory Bit Override">
+            <button type="button" class="mini-btn" data-shop-bit="6" style="padding:5px 8px;">6mm</button>
+            <button type="button" class="mini-btn" data-shop-bit="10" style="padding:5px 8px;">10mm</button>
+            <button type="button" class="mini-btn" data-shop-bit="12" style="padding:5px 8px;">12mm</button>
+          </div>
+          <div class="mini-btns" id="shopCutMethodButtons" style="display:flex;gap:4px;margin-right:6px;" title="Factory Cut Method">
+            <button type="button" class="mini-btn" data-shop-cut="shared" style="padding:5px 8px;">SHARED (-K/2)</button>
+            <button type="button" class="mini-btn" data-shop-cut="full_kerf" style="padding:5px 8px;">OFFSET (-K)</button>
+            <button type="button" class="mini-btn" data-shop-cut="nominal" style="padding:5px 8px;">NOMINAL (0)</button>
           </div>
           <button type="button" class="btn-primary" id="btnShopDownloadDXF">
             <span>.DXF (CNC)</span>
           </button>
           <button type="button" class="btn-secondary" id="btnDownloadShopHTML">
-            <span>.HTML (INTERACTIVE)</span>
+            <span>.HTML (FACTORY)</span>
           </button>
           <button type="button" class="btn-secondary" id="btnPrintShopPDF">
             <span id="lblShopBtnPdf">SAVE PDF</span>
@@ -393,6 +409,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=16"></script>
+  <script type="module" src="app.js?v=17"></script>
 </body>
 </html>
