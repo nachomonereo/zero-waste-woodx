@@ -8,7 +8,7 @@ WOOD-X is a standalone, zero-build, client-side parametric furniture web applica
 
 ---
 
-## 1. Quick Start for Developers (Cómo seguir desarrollando)
+## 1. Quick Start for Developers
 
 No build tools, bundlers, or `npm install` are required — the app runs directly in any modern browser over a static HTTP server (needed only for ES modules and textures).
 
@@ -19,8 +19,8 @@ No build tools, bundlers, or `npm install` are required — the app runs directl
 | `app.js` | Core engine: `WOODX_CONFIG`, `I18N` (`en`/`es`/`nl`), 8 Zero-Waste geometry generators, CNC Kerf & Cutting Method offset engine, Three.js 3D renderer, 2D SVG interactive sheet, Architectural Plans/Sections projector, 1:1 Multi-layer `.DXF` exporter, interactive standalone Factory `.HTML` generator, and Email dispatch. |
 | `styles.css` | Architectural Swiss-grid UI styling and `@media print` A3 landscape blueprint rules. |
 | `wood-texture.jpg` | High-res laminated wood texture mapped 1:1 onto both the 2D board and 3D extruded parts. |
-| `INICIAR-WOOD-X.bat` | One-click Windows local server (`python -m http.server 8080`). |
-| `ABRIR-WOOD-X-ONLINE.html` | Direct HTML launcher pointing to the live GitHub Pages deployment. |
+| `START-WOOD-X.bat` | One-click Windows local server (`python -m http.server 8080`). |
+| `OPEN-WOOD-X-ONLINE.html` | Direct HTML launcher pointing to the live GitHub Pages deployment. |
 
 ### Run Locally
 ```bash
@@ -28,7 +28,7 @@ No build tools, bundlers, or `npm install` are required — the app runs directl
 python -m http.server 8080
 # Then open http://localhost:8080/
 ```
-*(Or double-click `INICIAR-WOOD-X.bat` on Windows.)*
+*(Or double-click `START-WOOD-X.bat` on Windows.)*
 
 ### Deploy Updates to GitHub Pages
 ```bash
