@@ -113,23 +113,16 @@ const state = {
       cornerRadius: 18     // 0 mm (Sharp Teeth) to 48 mm (Smooth Curves)
     },
 
-    // 08 / CREDENZA CABINET (Single Board, Custom Width & Depth, #12 behind #09/#10, #14 as #07 Subdivision)
+    // 08 / CREDENZA CABINET (Unified Low 1-Tier & Tall 2-Tier Credenza on Single Board)
     cabinet: {
+      shelfLevels: 2,      // 1 = Low 1-Tier Credenza, 2 = Tall 2-Tier Credenza
       cabinetWidth: 1220,  // 920 to 1520 mm
       cabinetDepth: 330,   // 300 to 400 mm
       shelfRecess: 80,     // 60 to 100 mm
       doorOpenAngle: 25    // 0° to 85°
     },
 
-    // 09 / LOW 1-TIER CREDENZA (Compact Single-Shelf Credenza)
-    lowCredenza: {
-      cabinetWidth: 1220,
-      cabinetDepth: 340,
-      cabinetHeight: 500,
-      doorOpenAngle: 20
-    },
-
-    // 10 / TV BENCH 30 CM (Ultra-Minimalist 300mm High Open Bench with Longitudinal Back Gussets)
+    // 09 / TV BENCH 30 CM (Ultra-Minimalist 300mm High Open Bench with Longitudinal Back Gussets)
     tvBench: {
       benchLength: 2000,
       benchDepth: 340,
@@ -246,6 +239,7 @@ const I18N = {
       shelfWidth: 'Shelf Width',
       shelfDepth: 'Depth',
       zigZagAmp: 'Teeth / Straight',
+      shelfLevels: 'Levels (Low / Tall)',
       cabinetWidth: 'Width',
       cabinetDepth: 'Depth',
       cabinetHeight: 'Height',
@@ -357,6 +351,7 @@ const I18N = {
       shelfWidth: 'Ancho Baldas',
       shelfDepth: 'Fondo',
       zigZagAmp: 'Dientes / Recto',
+      shelfLevels: 'Niveles (Bajo / Alto)',
       cabinetWidth: 'Ancho',
       cabinetDepth: 'Fondo',
       cabinetHeight: 'Altura',
@@ -468,6 +463,7 @@ const I18N = {
       shelfWidth: 'Plank Breedte',
       shelfDepth: 'Diepte',
       zigZagAmp: 'Tanden / Recht',
+      shelfLevels: 'Niveaus (Laag / Hoog)',
       cabinetWidth: 'Breedte',
       cabinetDepth: 'Diepte',
       cabinetHeight: 'Hoogte',
@@ -587,21 +583,10 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
+      { key: 'shelfLevels', label: 'Levels (Low / Tall)', min: 1, max: 2, step: 1, unit: '' },
       { key: 'cabinetWidth', label: 'Width', min: 920, max: 1520, step: 60, unit: ' mm' },
       { key: 'cabinetDepth', label: 'Depth', min: 300, max: 400, step: 10, unit: ' mm' },
       { key: 'shelfRecess', label: 'Inner Recess', min: 60, max: 100, step: 10, unit: ' mm' },
-      { key: 'doorOpenAngle', label: 'Door Angle', min: 0, max: 85, step: 5, unit: '°' }
-    ]
-  },
-  lowCredenza: {
-    title: 'LOW CREDENZA',
-    sectionTitle: '01 / Low Credenza',
-    primaryMetricLabel: 'HEIGHT',
-    hint: '',
-    sliders: [
-      { key: 'cabinetWidth', label: 'Width', min: 920, max: 1520, step: 60, unit: ' mm' },
-      { key: 'cabinetDepth', label: 'Depth', min: 300, max: 420, step: 20, unit: ' mm' },
-      { key: 'cabinetHeight', label: 'Height', min: 440, max: 600, step: 20, unit: ' mm' },
       { key: 'doorOpenAngle', label: 'Door Angle', min: 0, max: 85, step: 5, unit: '°' }
     ]
   },
@@ -2614,6 +2599,10 @@ function generateCabinetGeometry() {
   const T = state.thickness;
   const p = state.params.cabinet;
 
+  if (Math.round(p.shelfLevels ?? 2) === 1) {
+    return generateLowCredenzaGeometry();
+  }
+
   const doorInset = 25;                               // Fixed 25 mm frame reveal in front of the inset doors!
   const shelfRecess = clamp(p.shelfRecess, 60, 100);  // Interior shelf setback (= height of Rear Reinforcement Rails!)
   const doorRad = (p.doorOpenAngle * Math.PI) / 180;
@@ -2922,13 +2911,13 @@ function generateCabinetGeometry() {
 // ============================================================================
 function generateLowCredenzaGeometry() {
   const T = state.thickness;
-  const p = state.params.lowCredenza;
+  const p = state.params.cabinet;
 
   const cabW = clamp(p.cabinetWidth || 1220, 920, 1520);
-  const cabD = clamp(p.cabinetDepth || 340, 300, 420);
-  const cabH = clamp(p.cabinetHeight || 500, 440, 600);
+  const cabD = clamp(p.cabinetDepth || 330, 300, 400);
+  const cabH = 480;
   const doorInset = 25;
-  const shelfRecess = 80;
+  const shelfRecess = clamp(p.shelfRecess || 80, 60, 100);
   const shelfD = cabD - shelfRecess;
   const doorRad = ((p.doorOpenAngle || 0) * Math.PI) / 180;
   const cosD = Math.cos(doorRad);
@@ -3452,8 +3441,6 @@ function getCurrentModelData() {
       return generateShelfGeometry();
     case 'cabinet':
       return generateCabinetGeometry();
-    case 'lowCredenza':
-      return generateLowCredenzaGeometry();
     case 'tvBench':
       return generateTvBenchGeometry();
     case 'curvedWall':
