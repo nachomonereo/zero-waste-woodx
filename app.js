@@ -5,16 +5,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // WOOD-X // EDITABLE FACTORY & STUDIO CONFIGURATION (CAMBIA EL CORREO AQUÍ)
 // ============================================================================
 export const WOODX_CONFIG = {
-  // 1. CORREO DE LA FÁBRICA (HERO) — Edita esta línea cuando tengas el email definitivo:
+  // 1. FACTORY EMAIL (HERSO) — Edit this line when needed:
   factoryEmail: 'nacho.monereo@iaac.net',
-  factoryName: 'HERO FACTORY',
+  factoryName: 'HERSO',
 
-  // 2. OPCIONES FIJAS DE BROCA / FRESA CNC (en mm) Y ESPESOR POR DEFECTO:
+  // 2. FIXED CNC BIT OPTIONS FOR INDUSTRY (mm) & DEFAULT THICKNESS:
   defaultBitMm: 6,
-  allowedBitsMm: [6, 10, 12],
+  allowedBitsMm: [6, 10, 12, 16],
   defaultThicknessMm: 24,
 
-  // 3. TABLERO ESTÁNDAR (122 x 244 cm = 2440 x 1220 mm):
+  // 3. STANDARD BOARD (122 x 244 cm = 2440 x 1220 mm):
   standardBoard: { L: 2440, W: 1220 }
 };
 
@@ -160,14 +160,14 @@ const I18N = {
     subtitle: 'ZERO-WASTE FURNITURE STUDIO',
     btnPlans: 'PLANS / PDF',
     btnShare: 'SHARE',
-    btnFactory: 'SEND TO FACTORY',
+    btnFactory: 'SEND TO HERSO',
     sec01: '01 / Design',
     reset: 'Reset',
     sec02: '02 / Size (mm)',
     width: 'WIDTH',
     depth: 'DEPTH',
     height: 'HEIGHT',
-    sec00: '00 / Board & Bit Offset',
+    sec00: '00 / Board',
     thickness: 'Thickness',
     bitOffset: 'Bit Offset',
     cutMethod: 'Cut Method',
@@ -175,7 +175,7 @@ const I18N = {
     cutOffset: 'OFFSET (-K)',
     cutNominal: 'NOMINAL (0)',
     jointFitOk: '100% AUTO-COMPENSATED JOINTS',
-    sendHero: 'SEND TO FACTORY (HERO)',
+    sendHero: 'SEND TO HERSO',
     boardLbl: 'Board',
     bitLbl: 'Bit',
     offsetLbl: 'Offset',
@@ -187,17 +187,17 @@ const I18N = {
     shopModalTitle: 'ARCHITECTURAL PLANS & SECTIONS (MM)',
     savePdf: 'SAVE PDF',
     close: 'CLOSE',
-    factoryModalTitle: 'SEND TO FACTORY (HERO) — DXF, PDF & MATERIAL ORDER',
-    factorySec1: '01 // FACTORY & CLIENT',
-    factoryEmail: 'Factory Email',
+    factoryModalTitle: 'SEND TO HERSO — DXF, PLANS & MATERIAL ORDER',
+    factorySec1: '01 // HERSO & CLIENT',
+    factoryEmail: 'HERSO Email',
     clientName: 'Client Name',
     clientEmail: 'Client Email',
     orderQty: 'Quantity',
     deliveryNotes: 'City / Notes',
-    factorySec2: '02 // FILES (DXF & PDF)',
+    factorySec2: '02 // FILES (DXF & PLANS)',
     copySpec: '4. COPY SPEC',
     factorySec3: '03 // SEND ORDER BY EMAIL',
-    directSend: 'SEND EMAIL TO HERO + DOWNLOAD DXF & PLANS',
+    directSend: 'SEND TO HERSO + DOWNLOAD INTERACTIVE PLANS',
     mailApp: 'EMAIL APP',
     previewTitle: 'MATERIAL & EXECUTION DIMENSIONS',
     planTop: 'TOP PLAN',
@@ -271,14 +271,14 @@ const I18N = {
     subtitle: 'ESTUDIO DE MOBILIARIO CERO RESIDUOS',
     btnPlans: 'PLANOS / PDF',
     btnShare: 'COMPARTIR',
-    btnFactory: 'ENVIAR A FÁBRICA',
+    btnFactory: 'ENVIAR A HERSO',
     sec01: '01 / Diseño',
     reset: 'Reiniciar',
     sec02: '02 / Medidas (mm)',
     width: 'ANCHO',
     depth: 'FONDO',
     height: 'ALTO',
-    sec00: '00 / Tablero y Fresa',
+    sec00: '00 / Tablero',
     thickness: 'Espesor',
     bitOffset: 'Offset Fresa',
     cutMethod: 'Método de Corte',
@@ -286,7 +286,7 @@ const I18N = {
     cutOffset: 'POR PIEZA (-K)',
     cutNominal: 'NOMINAL (0)',
     jointFitOk: 'UNIONES 100% AUTO-COMPENSADAS',
-    sendHero: 'ENVIAR A FÁBRICA (HERO)',
+    sendHero: 'ENVIAR A HERSO',
     boardLbl: 'Tablero',
     bitLbl: 'Fresa',
     offsetLbl: 'Offset',
@@ -298,17 +298,17 @@ const I18N = {
     shopModalTitle: 'PLANOS Y SECCIONES DEL MUEBLE (MM)',
     savePdf: 'GUARDAR PDF',
     close: 'CERRAR',
-    factoryModalTitle: 'ENVIAR A FÁBRICA (HERO) — DXF, PDF Y MATERIAL',
-    factorySec1: '01 // FÁBRICA Y CLIENTE',
-    factoryEmail: 'Email Fábrica',
+    factoryModalTitle: 'ENVIAR A HERSO — DXF, PLANOS Y MATERIAL',
+    factorySec1: '01 // HERSO Y CLIENTE',
+    factoryEmail: 'Email HERSO',
     clientName: 'Cliente',
     clientEmail: 'Email Cliente',
     orderQty: 'Cantidad',
     deliveryNotes: 'Ciudad / Notas',
-    factorySec2: '02 // ARCHIVOS (DXF Y PDF)',
+    factorySec2: '02 // ARCHIVOS (DXF Y PLANOS)',
     copySpec: '4. COPIAR DATOS',
     factorySec3: '03 // ENVIAR PEDIDO POR EMAIL',
-    directSend: 'ENVIAR EMAIL A HERO + DESCARGAR DXF Y PLANOS',
+    directSend: 'ENVIAR A HERSO + DESCARGAR PLANOS INTERACTIVOS',
     mailApp: 'APP CORREO',
     previewTitle: 'MATERIAL NECESARIO Y MEDIDAS DE EJECUCIÓN',
     planTop: 'PLANTA SUPERIOR',
@@ -382,14 +382,14 @@ const I18N = {
     subtitle: 'ZERO-WASTE MEUBELSTUDIO',
     btnPlans: 'PLANNEN / PDF',
     btnShare: 'DELEN',
-    btnFactory: 'NAAR FABRIEK',
+    btnFactory: 'NAAR HERSO',
     sec01: '01 / Ontwerp',
     reset: 'Reset',
     sec02: '02 / Afmetingen (mm)',
     width: 'BREEDTE',
     depth: 'DIEPTE',
     height: 'HOOGTE',
-    sec00: '00 / Plaat & Frees Offset',
+    sec00: '00 / Plaat',
     thickness: 'Dikte',
     bitOffset: 'Frees Offset',
     cutMethod: 'Snijmethode',
@@ -397,7 +397,7 @@ const I18N = {
     cutOffset: 'PER STUK (-K)',
     cutNominal: 'NOMINAAL (0)',
     jointFitOk: '100% GECOMPENSEERDE VERBINDINGEN',
-    sendHero: 'VERZEND NAAR FABRIEK (HERO)',
+    sendHero: 'VERZEND NAAR HERSO',
     boardLbl: 'Plaat',
     bitLbl: 'Frees',
     offsetLbl: 'Offset',
@@ -409,17 +409,17 @@ const I18N = {
     shopModalTitle: 'ARCHITECTONISCHE PLANNEN & DOORSNEDEN (MM)',
     savePdf: 'PDF OPSLAAN',
     close: 'SLUITEN',
-    factoryModalTitle: 'NAAR FABRIEK (HERO) — DXF, PDF & MATERIAAL',
-    factorySec1: '01 // FABRIEK & KLANT',
-    factoryEmail: 'Fabriek E-mail',
+    factoryModalTitle: 'NAAR HERSO — DXF, PLANNEN & MATERIAAL',
+    factorySec1: '01 // HERSO & KLANT',
+    factoryEmail: 'HERSO E-mail',
     clientName: 'Klantnaam',
     clientEmail: 'Klant E-mail',
     orderQty: 'Aantal',
     deliveryNotes: 'Stad / Notities',
-    factorySec2: '02 // BESTANDEN (DXF & PDF)',
+    factorySec2: '02 // BESTANDEN (DXF & PLANNEN)',
     copySpec: '4. KOPIEER DATA',
     factorySec3: '03 // VERZEND BESTELLING PER E-MAIL',
-    directSend: 'STuur E-MAIL NAAR HERO + DOWNLOAD DXF & PLANNEN',
+    directSend: 'STUUR NAAR HERSO + DOWNLOAD INTERACTIEVE PLANNEN',
     mailApp: 'E-MAIL APP',
     previewTitle: 'BENODIGD MATERIAAL & UITVOERINGSMATEN',
     planTop: 'BOVENAANZICHT',
@@ -4565,7 +4565,7 @@ function loadStateFromURL() {
     document.getElementById('valThickness').textContent = `${th} mm`;
   }
   const kf = parseFloat(params.get('kerf'));
-  if (!Number.isNaN(kf) && [6, 10, 12].includes(Math.round(kf))) {
+  if (!Number.isNaN(kf) && WOODX_CONFIG.allowedBitsMm.includes(Math.round(kf))) {
     state.kerfWidth = Math.round(kf);
   }
   const kmode = params.get('kmode');
@@ -5534,14 +5534,15 @@ function downloadShopDrawingHtmlFile() {
 </head>
 <body>
   <div class="print-bar">
-    <span>WOOD-X // INTERACTIVE FACTORY CONSOLE (PLANS + BIT + CUT METHOD + 1:1 DXF)</span>
+    <span>WOOD-X × HERSO // INTERACTIVE FACTORY CONSOLE (PLANS + BIT + CUT METHOD + 1:1 DXF)</span>
     <div class="print-bar-actions">
-      <div class="bit-group" title="Factory CNC Bit Diameter">
+      <div class="bit-group" title="HERSO CNC Bit Diameter">
         <button type="button" class="bit-btn ${savedKerf === 6 ? 'active' : ''}" onclick="setFactoryBit(6)" id="btnBit6">6mm</button>
         <button type="button" class="bit-btn ${savedKerf === 10 ? 'active' : ''}" onclick="setFactoryBit(10)" id="btnBit10">10mm</button>
         <button type="button" class="bit-btn ${savedKerf === 12 ? 'active' : ''}" onclick="setFactoryBit(12)" id="btnBit12">12mm</button>
+        <button type="button" class="bit-btn ${savedKerf === 16 ? 'active' : ''}" onclick="setFactoryBit(16)" id="btnBit16">16mm</button>
       </div>
-      <div class="bit-group" title="Factory Cutting Method">
+      <div class="bit-group" title="HERSO Cutting Method">
         <button type="button" class="bit-btn ${savedCutKey === 'shared' ? 'active' : ''}" onclick="setFactoryCut('shared')" id="btnCut_shared">${tStr('cutShared')}</button>
         <button type="button" class="bit-btn ${savedCutKey === 'full_kerf' ? 'active' : ''}" onclick="setFactoryCut('full_kerf')" id="btnCut_full_kerf">${tStr('cutOffset')}</button>
         <button type="button" class="bit-btn ${savedCutKey === 'nominal' ? 'active' : ''}" onclick="setFactoryCut('nominal')" id="btnCut_nominal">${tStr('cutNominal')}</button>
@@ -5558,7 +5559,7 @@ function downloadShopDrawingHtmlFile() {
     let activeCut = '${savedCutKey}';
 
     function refreshFactorySheet() {
-      [6, 10, 12].forEach(b => {
+      [6, 10, 12, 16].forEach(b => {
         const btn = document.getElementById('btnBit' + b);
         if (btn) btn.classList.toggle('active', b === activeBit);
       });
@@ -5811,14 +5812,14 @@ function buildFactoryExecutionDossier() {
     `;
   }
 
-  const subject = `[WOOD-X -> HERO] ${locTitle} (${qty}x) — ${L}x${W}x${T}mm`;
+  const subject = `[WOOD-X × HERSO] ${locTitle} (${qty}x) — ${L}x${W}x${T}mm`;
 
   // Clean, minimal email with 1 single interactive link + 1 single self-contained HTML file
-  const body = `HERO FACTORY — WOOD-X ORDER
+  const body = `HERSO — WOOD-X PRODUCTION ORDER
 --------------------------------------------------
-1. INTERACTIVE FACTORY BLUEPRINT & 1:1 CNC .DXF:
+1. INTERACTIVE HERSO BLUEPRINT & 1:1 CNC .DXF:
 ${shareBlueprintUrl}
-(Open this link or the attached ${htmlPlanFilename} to change Bit 6/10/12mm, change Cut Method, view Plans & download the 1:1 .DXF)
+(Open this link or the attached ${htmlPlanFilename} to select Bit 6/10/12/16mm, select Cut Method, view Plans & download the 1:1 .DXF)
 
 2. CLIENT:
 ${clientName} (${clientEmail}) | Qty: ${qty} | Notes: ${deliveryNotes}
@@ -5827,7 +5828,7 @@ ${clientName} (${clientEmail}) | Qty: ${qty} | Notes: ${deliveryNotes}
 - Model: ${locTitle}
 - Board: ${L} × ${W} × ${T} mm (${bInfo.totalStdSheets}× std 122×244 cm)
 - Execution Size: ${dims.width} × ${dims.depth} × ${dims.height} mm (Nominal: ${dims.nomWidth || dims.width} × ${dims.nomDepth || dims.depth} × ${dims.nomHeight || dims.height} mm)
-- Cut Setup: Bit ${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm) · ${cutMethodLabel}
+- Default Cut Setup: Bit ${K.toFixed(0)} mm (-${relOffset.toFixed(0)} mm) · ${cutMethodLabel}
 --------------------------------------------------`;
 
   const compactMailBody = body;

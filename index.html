@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <script type="importmap">
     {
       "imports": {
@@ -23,7 +23,7 @@
     <div class="brand-cell">
       <div class="brand-mark">WX</div>
       <div class="brand-text">
-        <h1>WOOD-X</h1>
+        <h1>WOOD-X <span style="font-weight:500;color:#808080;">×</span> <span style="color:#C83228;">HERSO</span></h1>
         <p class="subtitle" id="lblAppSubtitle">ZERO-WASTE FURNITURE STUDIO</p>
       </div>
     </div>
@@ -113,7 +113,7 @@
         <span id="lblBtnShare">SHARE</span>
       </button>
       <button class="btn-factory" id="btnOpenFactoryModal">
-        <span id="lblBtnFactory">SEND TO FACTORY</span>
+        <span id="lblBtnFactory">SEND TO HERSO</span>
       </button>
     </div>
   </header>
@@ -152,14 +152,13 @@
         </div>
       </div>
 
-      <!-- 00: MINIMAL BOARD & FIXED BIT OFFSET (6 / 10 / 12 MM ONLY) -->
+      <!-- 00: MINIMAL BOARD (BIT & CUT METHOD ARE INDUSTRY-ONLY IN PLANS/FACTORY CONSOLE) -->
       <div class="panel-section stock-board-block">
         <div class="section-header">
-          <h2 id="lblSec00Title">00 / Board &amp; Bit Offset</h2>
+          <h2 id="lblSec00Title">00 / Board</h2>
         </div>
         <div class="board-live-box">
           <div class="board-dim-main" id="liveBoardSize">2440 × 1220 mm</div>
-          <div class="board-dim-sub" id="liveKerfSummary">Bit 6 mm · Offset -3 mm</div>
         </div>
 
         <div class="control-group" style="margin-top: 10px;">
@@ -169,38 +168,15 @@
           </div>
           <input type="range" id="sliderThickness" min="18" max="36" step="3" value="24" />
         </div>
-
-        <div class="control-group" style="margin-top: 10px;">
-          <div class="control-label">
-            <label id="lblBitDiameter">Bit Offset</label>
-            <span class="val-display" id="valKerf">6 mm (-3 mm)</span>
-          </div>
-          <div class="mini-btns" id="bitFixedButtons" style="grid-template-columns: repeat(3, 1fr);">
-            <button type="button" class="mini-btn active" data-bit="6">6 mm</button>
-            <button type="button" class="mini-btn" data-bit="10">10 mm</button>
-            <button type="button" class="mini-btn" data-bit="12">12 mm</button>
-          </div>
-        </div>
-
-        <div class="control-group" style="margin-top: 10px;">
-          <div class="control-label">
-            <label id="lblCutMethod">Cut Method</label>
-          </div>
-          <div class="mini-btns" id="cutMethodButtons" style="grid-template-columns: repeat(3, 1fr);">
-            <button type="button" class="mini-btn active" data-cut-method="shared" id="btnCutShared">SHARED (-K/2)</button>
-            <button type="button" class="mini-btn" data-cut-method="full_kerf" id="btnCutOffset">OFFSET (-K)</button>
-            <button type="button" class="mini-btn" data-cut-method="nominal" id="btnCutNominal">NOMINAL (0)</button>
-          </div>
-        </div>
       </div>
 
-      <!-- SEND TO HERO FACTORY -->
+      <!-- SEND TO HERSO FACTORY -->
       <div class="panel-section factory-sidebar-block">
         <div class="factory-quick-spec" id="sidebarFactorySpec">
           <span>2440 × 1220 × 24 mm → <strong>nacho.monereo@iaac.net</strong></span>
         </div>
         <button type="button" class="btn-factory-full" id="btnSidebarSendFactory">
-          <span id="lblSidebarSendFactory">SEND TO FACTORY (HERO)</span>
+          <span id="lblSidebarSendFactory">SEND TO HERSO</span>
         </button>
       </div>
     </aside>
@@ -296,10 +272,11 @@
           </div>
         </div>
         <div class="shop-topbar-actions">
-          <div class="mini-btns" id="shopBitButtons" style="display:flex;gap:4px;margin-right:4px;" title="Factory Bit Override">
+          <div class="mini-btns" id="shopBitButtons" style="display:flex;gap:4px;margin-right:4px;" title="HERSO Factory Bit">
             <button type="button" class="mini-btn" data-shop-bit="6" style="padding:5px 8px;">6mm</button>
             <button type="button" class="mini-btn" data-shop-bit="10" style="padding:5px 8px;">10mm</button>
             <button type="button" class="mini-btn" data-shop-bit="12" style="padding:5px 8px;">12mm</button>
+            <button type="button" class="mini-btn" data-shop-bit="16" style="padding:5px 8px;">16mm</button>
           </div>
           <div class="mini-btns" id="shopCutMethodButtons" style="display:flex;gap:4px;margin-right:6px;" title="Factory Cut Method">
             <button type="button" class="mini-btn" data-shop-cut="shared" style="padding:5px 8px;">SHARED (-K/2)</button>
@@ -330,14 +307,14 @@
     </div>
   </div>
 
-  <!-- SEND TO FACTORY (HERO) MODAL -->
+  <!-- SEND TO HERSO MODAL -->
   <div id="factoryModal" class="shop-modal-backdrop" hidden>
     <div class="factory-modal-container">
       <div class="shop-modal-topbar">
         <div class="shop-topbar-left">
-          <span class="brand-mark" style="background:#C83228;color:#FFF;">HERO</span>
+          <span class="brand-mark" style="background:#C83228;color:#FFF;">HERSO</span>
           <div>
-            <strong id="lblFactoryModalTitle">SEND TO FACTORY (HERO) — DXF, PDF &amp; MATERIAL ORDER</strong>
+            <strong id="lblFactoryModalTitle">SEND TO HERSO — DXF, PLANS &amp; MATERIAL ORDER</strong>
           </div>
         </div>
         <div class="shop-topbar-actions">
@@ -398,7 +375,7 @@
             <div class="factory-card-title" id="lblFactorySec3">03 // SEND ORDER BY EMAIL</div>
             <div class="factory-send-actions" style="grid-template-columns: 1fr;">
               <button type="button" class="btn-factory-send" id="btnFactoryDirectSend">
-                <span id="lblBtnDirectSend">SEND EMAIL TO HERO + DOWNLOAD DXF &amp; PLANS</span>
+                <span id="lblBtnDirectSend">SEND EMAIL TO HERSO + DOWNLOAD INTERACTIVE PLANS</span>
               </button>
             </div>
             <div class="factory-send-actions" style="margin-top: 8px; grid-template-columns: 1fr 1fr;">
@@ -427,6 +404,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=18"></script>
+  <script type="module" src="app.js?v=19"></script>
 </body>
 </html>
