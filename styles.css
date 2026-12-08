@@ -82,23 +82,25 @@ body {
 
 /* TYPOLOGY NAVIGATION */
 .typology-nav {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  display: flex;
   align-items: stretch;
   overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .type-btn {
+  flex: 0 0 auto;
   background-color: var(--color-secondary);
   border: none;
   border-right: 1px solid var(--color-border);
   color: var(--color-primary);
-  padding: 0 6px;
+  padding: 0 9px;
   display: flex;
   align-items: center;
   gap: 5px;
   cursor: pointer;
   text-align: left;
+  white-space: nowrap;
   font-family: inherit;
   position: relative;
   transition: background-color 200ms ease-out;

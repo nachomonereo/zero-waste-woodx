@@ -56,76 +56,99 @@ const state = {
   selectedPieceId: null,
 
   params: {
-    // 01 / MODULAR SOFA & CHAIR (Standardized 122cm Board Width; 1830mm Sofa = Exact 2440×1220mm Sheet!)
+    // 01 / MODULAR SOFA & CHAIR (Backrest Angle + Seat Tilt Angle)
     chair: {
-      seatWidth: 1220,     // 610mm (Armchair) to 1830mm (3-Seater Sofa) -> Board L = seatWidth + 610 (up to 2440×1220mm!)
-      toothWidth: 240,     // 120 to 360 mm (60mm steps) -> Width of Tenon Tooth & Backrest Mortise Hole
-      cornerRadius: 24,    // 0 to 48 mm (6mm steps)     -> Rounded corner fillet on Side Armrests & Backrest
-      reclineDeg: 6        // 0° to 12° ergonomic backrest tilt
+      seatWidth: 1220,     // 610mm (Armchair) to 1830mm (3-Seater Sofa)
+      toothWidth: 240,     // 120 to 360 mm
+      cornerRadius: 24,    // 0 to 48 mm
+      reclineDeg: 6,       // 0° to 18° backrest tilt
+      seatTiltDeg: 0       // 0° to 12° lower seat tilt
     },
 
-    // 02 / TAPERED PLANK CHAIR (Fixed 199.6×20cm Proportions + Batch Multiplier Slider)
+    // 02 / TAPERED PLANK CHAIR (Batch Multiplier 1 to 6 Chairs)
     plankChair: {
-      chairCount: 1        // 1 to 6 chairs -> Multiplies Stock Board Width (N × 200 mm) and 3D Chair Array
+      chairCount: 1
     },
 
-    // 03 / VAULTED ARCH STOOL (9 Parts: 1 Disc + 4 Sloped Arched Legs + 4 Corner Shelf Gussets)
-    stool: {
-      stoolHeight: 610,      // 360 to 610 mm (50mm steps; default 610mm -> L = 1220mm, W = 610mm = Half 122×122 Module!)
-      baseSpan: 610,         // 490 to 730 mm (30mm steps; default 610mm = 1/2 of 1220mm standard width)
-      topDiameter: 390,      // 300 to 450 mm (30mm steps) -> Controls seat & arch diameter
-      shelfHeightRatio: 50,  // 35% to 65% (5% steps)      -> Height of the 4 triangular corner shelves
-      cornerRadius: 16       // 0 to 32 mm (4mm steps)     -> Rounded fillets on corner gussets
-    },
-
-    // 04 / NESTED L-LEG TABLE (7 Parts: Exact Blueprint media_1792592529894 + Standardized 122x244 Board)
+    // 03 / NESTED L-LEG TABLE
     concentricTable: {
-      tableLength: 2440,     // 1440 to 2440 mm (100mm steps, default 2440mm = 244cm Standard Sheet!)
-      boardWidth: 1220,      // 920 to 1220 mm (60mm steps, default 1220mm = 122cm Standard Sheet!)
-      tableHeight: 740,      // 680 to 780 mm (20mm steps)   -> Length of each outer L-leg (sets Table Height!)
-      legStripWidth: 90,     // 70 to 110 mm (10mm steps)    -> Width of outer L-leg & inner apron strips
-      taperInset: 75,        // 30 to 105 mm (15mm steps)    -> Boat taper of tabletop & arch aprons
-      cornerRadius: 28       // 0 to 48 mm (4mm steps)       -> CNC rounded corner radius on tabletop & aprons
+      tableLength: 2440,
+      boardWidth: 1220,
+      tableHeight: 740,
+      legStripWidth: 90,
+      taperInset: 75,
+      cornerRadius: 28
     },
 
-    // 05 / X-CORNER BOOMERANG TABLE (3 Parts: Clean Rounded Corners + Standardized 122cm Width)
-    crossLegTable: {
-      boardLength: 1830,     // 1220 to 2440 mm (610mm/60mm steps) -> Board Length L
-      boardWidth: 1220,      // 920 to 1220 mm (60mm steps, default 1220mm = 122cm Standard Sheet!)
-      legWaist: 120,         // 90 to 150 mm (15mm steps)          -> Corner waist width of the 2 slim V-legs
-      cornerRadius: 24       // 0 to 45 mm (5mm steps)             -> Rounded corners on tabletop & leg notches
+    // 04 / OVAL TABLE (Zero-Waste Oval Tabletop + 4 Sculptural Corner Pedestal Legs)
+    ovalTable: {
+      tableLength: 2200,
+      tableWidth: 1100,
+      tableHeight: 740
     },
 
-    // 06 / CHEVRON FIN BOOKSHELF (Solid Verticals + Segmented Horizontal Shelves on 122x244 Board!)
+    // 05 / COFFEE TABLE (Compact Low Table + Under-Shelf + 2 Interlocking Leg Frames)
+    coffeeTable: {
+      tableLength: 1100,
+      tableWidth: 660,
+      tableHeight: 400,
+      cornerRadius: 24
+    },
+
+    // 06 / XL TRAPEZOID TABLE (Multi-Board 2.4m to 4.8m Parametric Trapezoid Table)
+    trapezoidTable: {
+      tableLength: 4000,
+      wideEndWidth: 1220,
+      narrowEndWidth: 760,
+      tableHeight: 740
+    },
+
+    // 07 / STRAIGHT OR CHEVRON SHELF (zigZagAmp = 0 for straight line, > 0 for chevron teeth/curves)
     shelf: {
-      shelfCount: 5,         // 4, 5, or 6 horizontal shelf tiers
-      tierSpacing: 300,      // 240, 300, 360 mm (Multiples of 30/60 mm between shelves!)
-      uprightPairs: 2,       // 2 pairs (4 solid fins, 3 bays) or 3 pairs (6 solid fins, 5 bays)
-      shelfWidth: 1100,      // 740 to 1340 mm (60mm steps; default 1100 + 1340 height = 2440mm Standard Sheet!)
-      shelfDepth: 305,       // 245 to 365 mm (30mm steps; default 4 * 305 = 1220mm Standard Sheet!)
-      zigZagAmp: 45,         // 25 to 65 mm (5mm steps) -> Chevron peak/valley amplitude
-      cornerRadius: 18       // 0 to 36 mm (6mm steps)  -> Rounded fillet on chevron peaks & valleys
+      shelfCount: 5,
+      tierSpacing: 300,
+      uprightPairs: 2,
+      shelfWidth: 1100,
+      shelfDepth: 305,
+      zigZagAmp: 40,       // 0 mm (Straight Line) to 65 mm (Chevron Teeth)
+      cornerRadius: 18     // 0 mm (Sharp Teeth) to 48 mm (Smooth Curves)
     },
 
-    // 07 / CREDENZA SIDEBOARD CABINET (Robust Outer Frame + 25mm Inset Doors + Recessed Shelves + Rear Brace on 1 or 2 Standard 122x244 Sheets!)
+    // 08 / CREDENZA CABINET (Single Board, Custom Width & Depth, #12 behind #09/#10, #14 as #07 Subdivision)
     cabinet: {
-      boardCount: 1,         // 1 or 2 Standard 122×244 cm (2440×1220 mm) Boards!
-      cabinetDepth: 330,     // 310 to 350 mm (10mm steps) -> Controls frame depth & proportions on 122×244 sheet
-      shelfRecess: 80,       // 60 to 100 mm (10mm steps)  -> Interior shelf recess; cutoff strip becomes Rear Reinforcement!
-      doorOpenAngle: 25      // 0° (Closed, 25mm inset inside frame) to 85° (Open)
+      cabinetWidth: 1220,  // 920 to 1520 mm
+      cabinetDepth: 330,   // 300 to 400 mm
+      shelfRecess: 80,     // 60 to 100 mm
+      doorOpenAngle: 25    // 0° to 85°
     },
 
-    // 08 / ZERO-WASTE WAVE WALL (Standardized 122x244 cm Sheet: 2440 x 1220 mm!)
+    // 09 / LOW 1-TIER CREDENZA (Compact Single-Shelf Credenza)
+    lowCredenza: {
+      cabinetWidth: 1220,
+      cabinetDepth: 340,
+      cabinetHeight: 500,
+      doorOpenAngle: 20
+    },
+
+    // 10 / TV BENCH 30 CM (Ultra-Minimalist 300mm High Open Bench with Longitudinal Back Gussets)
+    tvBench: {
+      benchLength: 2000,
+      benchDepth: 340,
+      benchHeight: 300,
+      dividers: 1          // 0, 1, or 2 vertical center dividers
+    },
+
+    // 11 / ZERO-WASTE WAVE WALL
     curvedWall: {
-      wallHeight: 2440,      // 1540 to 2440 mm (60mm steps, default 2440mm = 244cm Standard Sheet!)
-      pairCount: 5,          // 4 to 8 wave pairs (default 5 pairs × 244mm = 1220mm Standard Sheet!)
-      pairWidth: 244,        // 184 to 304 mm (30mm steps, default 244mm)
-      waveAmp: 55,           // 20 to 85 mm (5mm steps)      -> Depth relief of the wave cut
-      waveFreq: 1.5,         // 1.0 to 3.0 waves along height
-      harmonicMix: 35,       // 0% to 70% secondary harmonic sculptor
-      phaseShift: 35,        // 0° to 90° phase progression per slat pair
-      slatSpacing: 120,      // 60 to 165 mm (15mm steps)    -> Horizontal spacing along the wall
-      arrangementMode: 1     // 1 = Concatenated Flow, 2 = Interleaved A/B Pairs, 3 = Mirrored Ripple
+      wallHeight: 2440,
+      pairCount: 5,
+      pairWidth: 244,
+      waveAmp: 55,
+      waveFreq: 1.5,
+      harmonicMix: 35,
+      phaseShift: 35,
+      slatSpacing: 120,
+      arrangementMode: 1
     }
   }
 };
@@ -193,11 +216,14 @@ const I18N = {
     tabs: {
       chair: 'Modular Sofa',
       plankChair: 'Plank Chair',
-      stool: 'Vaulted Stool',
       concentricTable: 'Nested Table',
-      crossLegTable: 'X-Corner Table',
-      shelf: 'Chevron Shelf',
-      cabinet: 'Credenza Cabinet',
+      ovalTable: 'Oval Table',
+      coffeeTable: 'Coffee Table',
+      trapezoidTable: 'Trapezoid XL',
+      shelf: 'Shelf',
+      cabinet: 'Credenza',
+      lowCredenza: 'Low Credenza',
+      tvBench: 'TV Bench 30',
       curvedWall: 'Wave Wall'
     },
     sliders: {
@@ -205,28 +231,31 @@ const I18N = {
       toothWidth: 'Joint Width',
       cornerRadius: 'Corner Radius',
       reclineDeg: 'Backrest Angle',
+      seatTiltDeg: 'Seat Tilt',
       chairCount: 'Chairs',
-      stoolHeight: 'Height',
-      baseSpan: 'Base Width',
-      topDiameter: 'Top Diameter',
-      shelfHeightRatio: 'Shelf Level',
       tableLength: 'Length',
+      tableWidth: 'Width',
       boardWidth: 'Board Width',
       tableHeight: 'Height',
       legStripWidth: 'Leg Width',
       taperInset: 'Taper',
-      boardLength: 'Board Length',
-      legWaist: 'Leg Waist',
+      wideEndWidth: 'Wide End',
+      narrowEndWidth: 'Narrow End',
       shelfCount: 'Shelves',
       tierSpacing: 'Shelf Spacing',
       uprightPairs: 'Upright Pairs',
       shelfWidth: 'Shelf Width',
       shelfDepth: 'Depth',
-      zigZagAmp: 'Chevron Depth',
-      boardCount: 'Boards (122×244)',
+      zigZagAmp: 'Teeth / Straight',
+      cabinetWidth: 'Width',
       cabinetDepth: 'Depth',
+      cabinetHeight: 'Height',
       shelfRecess: 'Inner Recess',
       doorOpenAngle: 'Door Angle',
+      benchLength: 'Length',
+      benchDepth: 'Depth',
+      benchHeight: 'Height',
+      dividers: 'Dividers',
       wallHeight: 'Height',
       pairCount: 'Slat Pairs',
       pairWidth: 'Pair Width',
@@ -298,40 +327,46 @@ const I18N = {
     tabs: {
       chair: 'Sofá Modular',
       plankChair: 'Silla Listón',
-      stool: 'Taburete Arco',
       concentricTable: 'Mesa Anidada',
-      crossLegTable: 'Mesa Cruz X',
+      ovalTable: 'Mesa Ovalada',
+      coffeeTable: 'Mesa Café',
+      trapezoidTable: 'Mesa Trapecio XL',
       shelf: 'Estantería',
       cabinet: 'Aparador',
+      lowCredenza: 'Aparador 1 Nivel',
+      tvBench: 'Mesa TV 30',
       curvedWall: 'Pared Onda'
     },
     sliders: {
       seatWidth: 'Ancho',
       toothWidth: 'Ancho Unión',
-      cornerRadius: 'Radio Esquina',
-      reclineDeg: 'Inclinación',
+      cornerRadius: 'Radio Curva',
+      reclineDeg: 'Inclinación Respaldo',
+      seatTiltDeg: 'Inclinación Asiento',
       chairCount: 'Nº Sillas',
-      stoolHeight: 'Altura',
-      baseSpan: 'Ancho Base',
-      topDiameter: 'Diámetro Asiento',
-      shelfHeightRatio: 'Altura Balda',
       tableLength: 'Largo',
+      tableWidth: 'Ancho',
       boardWidth: 'Ancho Tablero',
       tableHeight: 'Altura',
       legStripWidth: 'Ancho Pata',
       taperInset: 'Estrechamiento',
-      boardLength: 'Largo Tablero',
-      legWaist: 'Cintura Pata',
+      wideEndWidth: 'Ancho Mayor',
+      narrowEndWidth: 'Ancho Menor',
       shelfCount: 'Nº Baldas',
       tierSpacing: 'Paso Baldas',
       uprightPairs: 'Pares Verticales',
       shelfWidth: 'Ancho Baldas',
       shelfDepth: 'Fondo',
-      zigZagAmp: 'Fondo Chevron',
-      boardCount: 'Tableros (122×244)',
+      zigZagAmp: 'Dientes / Recto',
+      cabinetWidth: 'Ancho',
       cabinetDepth: 'Fondo',
+      cabinetHeight: 'Altura',
       shelfRecess: 'Remetido Interior',
       doorOpenAngle: 'Apertura Puerta',
+      benchLength: 'Largo',
+      benchDepth: 'Fondo',
+      benchHeight: 'Altura',
+      dividers: 'Divisiones',
       wallHeight: 'Altura',
       pairCount: 'Pares Lamas',
       pairWidth: 'Ancho Par',
@@ -403,11 +438,14 @@ const I18N = {
     tabs: {
       chair: 'Modulaire Bank',
       plankChair: 'Plank Stoel',
-      stool: 'Boog Kruk',
       concentricTable: 'Geneste Tafel',
-      crossLegTable: 'X-Hoek Tafel',
-      shelf: 'Chevron Kast',
-      cabinet: 'Dressoir Kast',
+      ovalTable: 'Ovale Tafel',
+      coffeeTable: 'Salontafel',
+      trapezoidTable: 'Trapezium XL',
+      shelf: 'Kast',
+      cabinet: 'Dressoir',
+      lowCredenza: 'Laag Dressoir',
+      tvBench: 'TV Meubel 30',
       curvedWall: 'Golf Wand'
     },
     sliders: {
@@ -415,28 +453,31 @@ const I18N = {
       toothWidth: 'Verbinding Breedte',
       cornerRadius: 'Hoekradius',
       reclineDeg: 'Rugleuning Hoek',
+      seatTiltDeg: 'Zitting Hoek',
       chairCount: 'Aantal Stoelen',
-      stoolHeight: 'Hoogte',
-      baseSpan: 'Basis Breedte',
-      topDiameter: 'Zit Diameter',
-      shelfHeightRatio: 'Plank Hoogte',
       tableLength: 'Lengte',
+      tableWidth: 'Breedte',
       boardWidth: 'Plaat Breedte',
       tableHeight: 'Hoogte',
       legStripWidth: 'Poot Breedte',
       taperInset: 'Verjonging',
-      boardLength: 'Plaat Lengte',
-      legWaist: 'Poot Taille',
+      wideEndWidth: 'Brede Zijde',
+      narrowEndWidth: 'Smalle Zijde',
       shelfCount: 'Planken',
       tierSpacing: 'Plank Afstand',
       uprightPairs: 'Staander Paren',
       shelfWidth: 'Plank Breedte',
       shelfDepth: 'Diepte',
-      zigZagAmp: 'Chevron Diepte',
-      boardCount: 'Platen (122×244)',
+      zigZagAmp: 'Tanden / Recht',
+      cabinetWidth: 'Breedte',
       cabinetDepth: 'Diepte',
+      cabinetHeight: 'Hoogte',
       shelfRecess: 'Binnen Inspringing',
       doorOpenAngle: 'Deur Hoek',
+      benchLength: 'Lengte',
+      benchDepth: 'Diepte',
+      benchHeight: 'Hoogte',
+      dividers: 'Tussenschotten',
       wallHeight: 'Hoogte',
       pairCount: 'Lamellen Paren',
       pairWidth: 'Paar Breedte',
@@ -465,7 +506,8 @@ const TYPOLOGY_CONFIG = {
       { key: 'seatWidth', label: 'Width', min: 610, max: 1830, step: 61, unit: ' mm' },
       { key: 'toothWidth', label: 'Joint Width', min: 120, max: 360, step: 60, unit: ' mm' },
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' },
-      { key: 'reclineDeg', label: 'Backrest Angle', min: 0, max: 12, step: 2, unit: '°' }
+      { key: 'reclineDeg', label: 'Backrest Angle', min: 0, max: 18, step: 2, unit: '°' },
+      { key: 'seatTiltDeg', label: 'Seat Tilt', min: 0, max: 12, step: 2, unit: '°' }
     ]
   },
   plankChair: {
@@ -475,19 +517,6 @@ const TYPOLOGY_CONFIG = {
     hint: '',
     sliders: [
       { key: 'chairCount', label: 'Chairs', min: 1, max: 6, step: 1, unit: '' }
-    ]
-  },
-  stool: {
-    title: 'VAULTED STOOL',
-    sectionTitle: '01 / Vaulted Stool',
-    primaryMetricLabel: 'HEIGHT',
-    hint: '',
-    sliders: [
-      { key: 'stoolHeight', label: 'Height', min: 360, max: 610, step: 50, unit: ' mm' },
-      { key: 'baseSpan', label: 'Base Width', min: 490, max: 730, step: 30, unit: ' mm' },
-      { key: 'topDiameter', label: 'Top Diameter', min: 300, max: 450, step: 30, unit: ' mm' },
-      { key: 'shelfHeightRatio', label: 'Shelf Level', min: 35, max: 65, step: 5, unit: '%' },
-      { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 32, step: 4, unit: ' mm' }
     ]
   },
   concentricTable: {
@@ -504,21 +533,44 @@ const TYPOLOGY_CONFIG = {
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 4, unit: ' mm' }
     ]
   },
-  crossLegTable: {
-    title: 'X-CORNER TABLE',
-    sectionTitle: '01 / X-Corner Table',
+  ovalTable: {
+    title: 'OVAL TABLE',
+    sectionTitle: '01 / Oval Table',
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'boardLength', label: 'Board Length', min: 1220, max: 2440, step: 61, unit: ' mm' },
-      { key: 'boardWidth', label: 'Board Width', min: 920, max: 1220, step: 60, unit: ' mm' },
-      { key: 'legWaist', label: 'Leg Waist', min: 90, max: 150, step: 15, unit: ' mm' },
-      { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 45, step: 5, unit: ' mm' }
+      { key: 'tableLength', label: 'Length', min: 1600, max: 2440, step: 60, unit: ' mm' },
+      { key: 'tableWidth', label: 'Width', min: 920, max: 1220, step: 60, unit: ' mm' },
+      { key: 'tableHeight', label: 'Height', min: 680, max: 780, step: 20, unit: ' mm' }
+    ]
+  },
+  coffeeTable: {
+    title: 'COFFEE TABLE',
+    sectionTitle: '01 / Coffee Table',
+    primaryMetricLabel: 'HEIGHT',
+    hint: '',
+    sliders: [
+      { key: 'tableLength', label: 'Length', min: 800, max: 1220, step: 60, unit: ' mm' },
+      { key: 'tableWidth', label: 'Width', min: 540, max: 840, step: 60, unit: ' mm' },
+      { key: 'tableHeight', label: 'Height', min: 340, max: 460, step: 20, unit: ' mm' },
+      { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' }
+    ]
+  },
+  trapezoidTable: {
+    title: 'TRAPEZOID XL TABLE',
+    sectionTitle: '01 / Trapezoid XL',
+    primaryMetricLabel: 'LENGTH',
+    hint: '',
+    sliders: [
+      { key: 'tableLength', label: 'Length', min: 2400, max: 4800, step: 200, unit: ' mm' },
+      { key: 'wideEndWidth', label: 'Wide End', min: 1000, max: 1400, step: 40, unit: ' mm' },
+      { key: 'narrowEndWidth', label: 'Narrow End', min: 600, max: 1000, step: 40, unit: ' mm' },
+      { key: 'tableHeight', label: 'Height', min: 700, max: 780, step: 20, unit: ' mm' }
     ]
   },
   shelf: {
-    title: 'CHEVRON SHELF',
-    sectionTitle: '01 / Chevron Shelf',
+    title: 'SHELF',
+    sectionTitle: '01 / Shelf',
     primaryMetricLabel: 'SPACING',
     hint: '',
     sliders: [
@@ -527,20 +579,44 @@ const TYPOLOGY_CONFIG = {
       { key: 'uprightPairs', label: 'Upright Pairs', min: 2, max: 3, step: 1, unit: '' },
       { key: 'shelfWidth', label: 'Shelf Width', min: 740, max: 1340, step: 60, unit: ' mm' },
       { key: 'shelfDepth', label: 'Depth', min: 245, max: 365, step: 30, unit: ' mm' },
-      { key: 'zigZagAmp', label: 'Chevron Depth', min: 25, max: 65, step: 5, unit: ' mm' },
-      { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 36, step: 6, unit: ' mm' }
+      { key: 'zigZagAmp', label: 'Teeth / Straight', min: 0, max: 65, step: 5, unit: ' mm' },
+      { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' }
     ]
   },
   cabinet: {
-    title: 'CREDENZA CABINET',
-    sectionTitle: '01 / Credenza Cabinet',
+    title: 'CREDENZA',
+    sectionTitle: '01 / Credenza',
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'boardCount', label: 'Boards (122×244)', min: 1, max: 2, step: 1, unit: '' },
-      { key: 'cabinetDepth', label: 'Depth', min: 310, max: 350, step: 10, unit: ' mm' },
+      { key: 'cabinetWidth', label: 'Width', min: 920, max: 1520, step: 60, unit: ' mm' },
+      { key: 'cabinetDepth', label: 'Depth', min: 300, max: 400, step: 10, unit: ' mm' },
       { key: 'shelfRecess', label: 'Inner Recess', min: 60, max: 100, step: 10, unit: ' mm' },
       { key: 'doorOpenAngle', label: 'Door Angle', min: 0, max: 85, step: 5, unit: '°' }
+    ]
+  },
+  lowCredenza: {
+    title: 'LOW CREDENZA',
+    sectionTitle: '01 / Low Credenza',
+    primaryMetricLabel: 'HEIGHT',
+    hint: '',
+    sliders: [
+      { key: 'cabinetWidth', label: 'Width', min: 920, max: 1520, step: 60, unit: ' mm' },
+      { key: 'cabinetDepth', label: 'Depth', min: 300, max: 420, step: 20, unit: ' mm' },
+      { key: 'cabinetHeight', label: 'Height', min: 440, max: 600, step: 20, unit: ' mm' },
+      { key: 'doorOpenAngle', label: 'Door Angle', min: 0, max: 85, step: 5, unit: '°' }
+    ]
+  },
+  tvBench: {
+    title: 'TV BENCH 30',
+    sectionTitle: '01 / TV Bench 30',
+    primaryMetricLabel: 'HEIGHT',
+    hint: '',
+    sliders: [
+      { key: 'benchLength', label: 'Length', min: 1600, max: 2440, step: 60, unit: ' mm' },
+      { key: 'benchDepth', label: 'Depth', min: 280, max: 420, step: 20, unit: ' mm' },
+      { key: 'benchHeight', label: 'Height', min: 260, max: 360, step: 10, unit: ' mm' },
+      { key: 'dividers', label: 'Dividers', min: 0, max: 2, step: 1, unit: '' }
     ]
   },
   curvedWall: {
@@ -1158,8 +1234,14 @@ function generateChairGeometry() {
   const sinR = Math.sin(reclineRad);
   const cosR = Math.cos(reclineRad);
 
+  const seatTiltRad = ((p.seatTiltDeg || 0) * Math.PI) / 180;
+  const sinS = Math.sin(seatTiltRad);
+  const cosS = Math.cos(seatTiltRad);
+
   const backrestCenterZ = -210;
   const backrestFrontFaceZ = backrestCenterZ + T / 2;
+  const apronZDist = seatD - 55;
+  const frontLiftY = apronZDist * sinS;
 
   const pieces = [
     {
@@ -1174,7 +1256,7 @@ function generateChairGeometry() {
         pivot2D: [xMidLeftNet, ySeatTop - dInt],
         pos3D: [0, fixedSeatH - T / 2, backrestFrontFaceZ + 0.5],
         uAxis: [1, 0, 0],
-        vAxis: [0, 0, -1]
+        vAxis: [0, -sinS, -cosS]
       }
     },
     {
@@ -1201,7 +1283,7 @@ function generateChairGeometry() {
       sharedWith: 'Shares top cut with Seat Panel and right cut with Right Side Panel.',
       assembled: {
         pivot2D: [apronNet.cx, apronNet.cy],
-        pos3D: [0, fixedSeatH - T - apronNet.h / 2 - 0.5, backrestFrontFaceZ + seatD - 55],
+        pos3D: [0, fixedSeatH + frontLiftY - T - apronNet.h / 2 - 0.5, backrestFrontFaceZ + apronZDist * cosS],
         uAxis: [1, 0, 0],
         vAxis: [0, 1, 0]
       }
@@ -1561,218 +1643,245 @@ function generatePlankChairGeometry() {
 }
 
 // ============================================================================
-// 03 / VAULTED ARCH STOOL (9-PART VERSION + ROUNDED FILLETS)
+// 04 / OVAL TABLE (100% ZERO-WASTE OVAL TABLETOP + 4 CURVED CORNER PEDESTAL LEGS)
 // ============================================================================
-function generateStoolGeometry() {
+function generateOvalTableGeometry() {
   const T = state.thickness;
-  const p = state.params.stool;
+  const p = state.params.ovalTable;
 
-  const hx = p.stoolHeight;
-  const hy = p.baseSpan / 2;
-  const rFillet = p.cornerRadius;
-  state.sheetL = hx * 2;
-  state.sheetW = hy * 2;
+  const L = p.tableLength;   // 1600 .. 2440 mm
+  const W = p.tableWidth;    // 920 .. 1220 mm
+  const H = p.tableHeight;   // 680 .. 780 mm
 
-  const archR = clamp(p.topDiameter / 2, 130, hy - 55);
-  const topWidth = clamp(p.topDiameter / 2, 120, hy - 45);
-  const shelfY = clamp(Math.round(hx * (p.shelfHeightRatio / 100)), archR + 25, hx - 60);
+  state.sheetL = L;
+  state.sheetW = W;
 
-  const sampleArc = (a0, a1, steps = 28) => {
+  const hx = L / 2;
+  const hy = W / 2;
+
+  const sampleEllipse = (a0, a1, steps = 22) => {
     const pts = [];
     for (let i = 0; i <= steps; i++) {
       const a = a0 + (a1 - a0) * (i / steps);
-      pts.push([archR * Math.cos(a), archR * Math.sin(a)]);
+      pts.push([hx * Math.cos(a), hy * Math.sin(a)]);
     }
     return pts;
   };
 
-  const seatPts = sampleArc(0, Math.PI * 2, 72);
-  seatPts.pop();
+  // #01 Central Oval Tabletop (touches all 4 midpoints of the board -> 0% waste!)
+  const ovalPts = sampleEllipse(0, Math.PI * 2, 72);
+  ovalPts.pop();
 
-  const legQ1 = [...sampleArc(Math.PI / 2, 0, 24), [hx, 0], [hx, topWidth], [shelfY, hy], [0, hy]];
-  const legQ2 = [...sampleArc(Math.PI, Math.PI / 2, 24), [0, hy], [-shelfY, hy], [-hx, topWidth], [-hx, 0]];
-  const legQ3 = [...sampleArc((3 * Math.PI) / 2, Math.PI, 24), [-hx, 0], [-hx, -topWidth], [-shelfY, -hy], [0, -hy]];
-  const legQ4 = [...sampleArc(0, -Math.PI / 2, 24), [0, -hy], [shelfY, -hy], [hx, -topWidth], [hx, 0]];
-
-  const triQ1 = roundPolygonCorners([[shelfY, hy], [hx, hy], [hx, topWidth]], 0, 5, { 1: rFillet });
-  const triQ2 = roundPolygonCorners([[-shelfY, hy], [-hx, topWidth], [-hx, hy]], 0, 5, { 2: rFillet });
-  const triQ3 = roundPolygonCorners([[-shelfY, -hy], [-hx, -hy], [-hx, -topWidth]], 0, 5, { 1: rFillet });
-  const triQ4 = roundPolygonCorners([[shelfY, -hy], [hx, -topWidth], [hx, -hy]], 0, 5, { 2: rFillet });
+  // #02..#05 Four Curved Corner Spandrel Pedestal Legs (100% residual corners around the oval!)
+  const legTR = [[hx, 0], [hx, hy], [0, hy], ...sampleEllipse(Math.PI / 2, 0, 20)];
+  const legTL = [[0, hy], [-hx, hy], [-hx, 0], ...sampleEllipse(Math.PI, Math.PI / 2, 20)];
+  const legBL = [[-hx, 0], [-hx, -hy], [0, -hy], ...sampleEllipse((3 * Math.PI) / 2, Math.PI, 20)];
+  const legBR = [[0, -hy], [hx, -hy], [hx, 0], ...sampleEllipse(Math.PI * 2, (3 * Math.PI) / 2, 20)];
 
   const { dInt, dExt } = getActiveKerfOffsets();
   const hxNet = hx - dExt;
   const hyNet = hy - dExt;
-  const spineClearance = Math.max(0.5, T / 2 + 0.5 - dInt);
-  const triClearance = spineClearance + T / 2 + 0.5;
+  // Each spandrel leg stands vertically on its hy side (or scaled cleanly to H):
+  // In 3D, each curved corner spandrel stands vertically under the oval tabletop as a 4-wing sculptural pedestal!
+  const legHActual = Math.min(H, hyNet);
+  const pedestalOffsetX = Math.round(hxNet * 0.32);
+  const pedestalOffsetZ = Math.round(hyNet * 0.22);
 
   const pieces = [
     {
-      id: 'seat',
-      name: 'Circular Seat Disc',
-      role: `Ø ${archR * 2} mm × T ${T} mm`,
+      id: 'oval_top',
+      name: 'Oval Tabletop',
+      role: `${L} × ${W} mm`,
       color: SWISS_PALETTE[0],
-      points2D: seatPts,
-      sharedWith: 'Shares 100% of its circular perimeter cut with the 4 vaulted leg arches.',
+      points2D: ovalPts,
+      sharedWith: 'Shares 100% of its oval perimeter cut with the 4 curved corner pedestal legs.',
       assembled: {
         pivot2D: [0, 0],
-        pos3D: [0, hxNet + T / 2 + 0.5, 0],
+        pos3D: [0, legHActual + T / 2 + 0.5, 0],
         uAxis: [1, 0, 0],
         vAxis: [0, 0, -1]
       }
     },
     {
-      id: 'leg_q1',
-      name: 'Vaulted Arch Leg Q1 (+X)',
-      role: `${hx} × ${hy} mm`,
+      id: 'oval_leg_tr',
+      name: 'Curved Pedestal Wing 01 (+X/-Z)',
+      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[1],
-      points2D: legQ1,
-      sharedWith: 'Shares circular arch with Seat Disc and diagonal slope with Corner Shelf Q1.',
-      assembled: {
-        pivot2D: [0, 0],
-        pos3D: [spineClearance, 0, 0],
-        uAxis: [0, 1, 0],
-        vAxis: [1, 0, 0]
-      }
-    },
-    {
-      id: 'leg_q2',
-      name: 'Vaulted Arch Leg Q2 (-Z)',
-      role: `${hx} × ${hy} mm`,
-      color: SWISS_PALETTE[2],
-      points2D: legQ2,
-      sharedWith: 'Shares circular arch with Seat Disc and diagonal slope with Corner Shelf Q2.',
-      assembled: {
-        pivot2D: [0, 0],
-        pos3D: [0, 0, -spineClearance],
-        uAxis: [0, -1, 0],
-        vAxis: [0, 0, -1]
-      }
-    },
-    {
-      id: 'leg_q3',
-      name: 'Vaulted Arch Leg Q3 (-X)',
-      role: `${hx} × ${hy} mm`,
-      color: SWISS_PALETTE[3],
-      points2D: legQ3,
-      sharedWith: 'Shares circular arch with Seat Disc and diagonal slope with Corner Shelf Q3.',
-      assembled: {
-        pivot2D: [0, 0],
-        pos3D: [-spineClearance, 0, 0],
-        uAxis: [0, -1, 0],
-        vAxis: [1, 0, 0]
-      }
-    },
-    {
-      id: 'leg_q4',
-      name: 'Vaulted Arch Leg Q4 (+Z)',
-      role: `${hx} × ${hy} mm`,
-      color: SWISS_PALETTE[4],
-      points2D: legQ4,
-      sharedWith: 'Shares circular arch with Seat Disc and diagonal slope with Corner Shelf Q4.',
-      assembled: {
-        pivot2D: [0, 0],
-        pos3D: [0, 0, spineClearance],
-        uAxis: [0, 1, 0],
-        vAxis: [0, 0, -1]
-      }
-    },
-    {
-      id: 'tri_q1',
-      name: 'Corner Shelf Gusset Q1',
-      role: `${hx - shelfY} × ${hy - topWidth} mm`,
-      color: SWISS_PALETTE[5],
-      points2D: triQ1,
-      sharedWith: 'Cut from Top-Right corner; locks horizontally into Q1 (+X, -Z) with rounded outer corner.',
+      points2D: legTR,
+      sharedWith: 'Extracted from Top-Right corner around the oval tabletop.',
       assembled: {
         pivot2D: [hxNet, hyNet],
-        pos3D: [triClearance, shelfY, -triClearance],
-        uAxis: [-1, 0, 0],
-        vAxis: [0, 0, 1]
+        pos3D: [pedestalOffsetX, legHActual, -pedestalOffsetZ],
+        uAxis: [0, -1, 0],
+        vAxis: [1, 0, 0]
       }
     },
     {
-      id: 'tri_q2',
-      name: 'Corner Shelf Gusset Q2',
-      role: `${hx - shelfY} × ${hy - topWidth} mm`,
-      color: SWISS_PALETTE[6],
-      points2D: triQ2,
-      sharedWith: 'Cut from Top-Left corner; locks horizontally into Q2 (-X, -Z) with rounded outer corner.',
+      id: 'oval_leg_tl',
+      name: 'Curved Pedestal Wing 02 (-X/-Z)',
+      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      color: SWISS_PALETTE[2],
+      points2D: legTL,
+      sharedWith: 'Extracted from Top-Left corner around the oval tabletop.',
       assembled: {
         pivot2D: [-hxNet, hyNet],
-        pos3D: [-triClearance, shelfY, -triClearance],
-        uAxis: [-1, 0, 0],
-        vAxis: [0, 0, 1]
+        pos3D: [-pedestalOffsetX, legHActual, -pedestalOffsetZ],
+        uAxis: [0, 1, 0],
+        vAxis: [1, 0, 0]
       }
     },
     {
-      id: 'tri_q3',
-      name: 'Corner Shelf Gusset Q3',
-      role: `${hx - shelfY} × ${hy - topWidth} mm`,
-      color: SWISS_PALETTE[7],
-      points2D: triQ3,
-      sharedWith: 'Cut from Bottom-Left corner; locks horizontally into Q3 (-X, +Z) with rounded outer corner.',
+      id: 'oval_leg_bl',
+      name: 'Curved Pedestal Wing 03 (-X/+Z)',
+      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      color: SWISS_PALETTE[3],
+      points2D: legBL,
+      sharedWith: 'Extracted from Bottom-Left corner around the oval tabletop.',
       assembled: {
         pivot2D: [-hxNet, -hyNet],
-        pos3D: [-triClearance, shelfY, triClearance],
-        uAxis: [-1, 0, 0],
-        vAxis: [0, 0, 1]
+        pos3D: [-pedestalOffsetX, legHActual, pedestalOffsetZ],
+        uAxis: [0, 1, 0],
+        vAxis: [-1, 0, 0]
       }
     },
     {
-      id: 'tri_q4',
-      name: 'Corner Shelf Gusset Q4',
-      role: `${hx - shelfY} × ${hy - topWidth} mm`,
-      color: SWISS_PALETTE[8],
-      points2D: triQ4,
-      sharedWith: 'Cut from Bottom-Right corner; locks horizontally into Q4 (+X, +Z) with rounded outer corner.',
+      id: 'oval_leg_br',
+      name: 'Curved Pedestal Wing 04 (+X/+Z)',
+      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      color: SWISS_PALETTE[4],
+      points2D: legBR,
+      sharedWith: 'Extracted from Bottom-Right corner around the oval tabletop.',
       assembled: {
         pivot2D: [hxNet, -hyNet],
-        pos3D: [triClearance, shelfY, triClearance],
-        uAxis: [-1, 0, 0],
-        vAxis: [0, 0, 1]
+        pos3D: [pedestalOffsetX, legHActual, pedestalOffsetZ],
+        uAxis: [0, -1, 0],
+        vAxis: [-1, 0, 0]
       }
     }
   ];
-
-  const handles = [
-    {
-      id: 'h_stool_r',
-      x: archR,
-      y: 0,
-      label: 'Drag to change Seat & Arch Diameter (30mm steps)',
-      onDrag: (nx) => {
-        state.params.stool.topDiameter = snapToStep(Math.abs(nx) * 2, 30, 300, 450);
-      }
-    },
-    {
-      id: 'h_stool_shelf',
-      x: shelfY,
-      y: hy - 12,
-      label: 'Drag to adjust Corner Shelf Height & Gusset Size',
-      onDrag: (nx) => {
-        const ratio = (Math.abs(nx) / hx) * 100;
-        state.params.stool.shelfHeightRatio = snapToStep(ratio, 5, 35, 65);
-      }
-    }
-  ];
-
-  const totalSpan = Math.round((hyNet + spineClearance) * 2);
-  const totalH = Math.round(hxNet + T);
-  const nomSpan = Math.round((hy + T / 2 + 0.5) * 2);
-  const nomH = Math.round(hx + T);
 
   return {
     pieces,
-    handles,
+    handles: [],
     summaryDims: {
-      width: totalSpan,
-      depth: totalSpan,
-      height: totalH,
-      nomWidth: nomSpan,
-      nomDepth: nomSpan,
-      nomHeight: nomH,
-      primaryHeight: totalH,
-      ergonomicNote: '9 PARTS · ZERO WASTE'
+      width: Math.round(L - 2 * dExt),
+      depth: Math.round(W - 2 * dExt),
+      height: Math.round(legHActual + T),
+      nomWidth: L,
+      nomDepth: W,
+      nomHeight: Math.round(Math.min(H, hy) + T),
+      primaryHeight: Math.round(legHActual + T),
+      ergonomicNote: '5 PARTS · ZERO-WASTE OVAL'
+    }
+  };
+}
+
+// ============================================================================
+// 05 / COFFEE TABLE (COMPACT ZERO-WASTE LOW TABLE + UNDER-SHELF + 2 LEG PANELS)
+// ============================================================================
+function generateCoffeeTableGeometry() {
+  const T = state.thickness;
+  const p = state.params.coffeeTable;
+
+  const topL = p.tableLength;    // 800 .. 1220 mm
+  const topW = p.tableWidth;     // 540 .. 840 mm
+  const tableH = p.tableHeight;  // 340 .. 460 mm
+  const rFillet = p.cornerRadius;
+
+  // Board Layout: Left column = Tabletop (topL × topW); Right column = 2 Vertical Leg Panels + Center Brace!
+  // Width W = topW; Length L = topL + 2 * tableH (all 100% Zero-Waste!)
+  const L = topL + 2 * tableH;
+  const W = topW;
+  state.sheetL = L;
+  state.sheetW = W;
+
+  const hx = L / 2;
+  const hy = W / 2;
+  const xSplit1 = -hx + topL;
+  const xSplit2 = xSplit1 + tableH;
+
+  const legSpanW = Math.round(W * 0.72);
+  const yLegTop = -hy + legSpanW;
+
+  const { dInt, dExt } = getActiveKerfOffsets();
+  const rTop = getPostKerfRect(-hx, -hy, xSplit1, hy, hx, hy, dInt, dExt);
+  const rLegL = getPostKerfRect(xSplit1, -hy, xSplit2, yLegTop, hx, hy, dInt, dExt);
+  const rLegR = getPostKerfRect(xSplit2, -hy, hx, yLegTop, hx, hy, dInt, dExt);
+  const rShelf = getPostKerfRect(xSplit1, yLegTop, hx, hy, hx, hy, dInt, dExt);
+
+  const legXOffset = Math.round(rTop.w * 0.34);
+
+  const pieces = [
+    {
+      id: 'coffee_top',
+      name: 'Coffee Tabletop',
+      role: `${topL} × ${topW} mm`,
+      color: SWISS_PALETTE[0],
+      points2D: roundPolygonCorners(rectPoly(-hx, -hy, xSplit1, hy), rFillet, 5),
+      sharedWith: 'Main horizontal tabletop with rounded corners.',
+      assembled: {
+        pivot2D: [rTop.cx, rTop.cy],
+        pos3D: [0, rLegL.w + T / 2 + 0.5, 0],
+        uAxis: [1, 0, 0],
+        vAxis: [0, 0, -1]
+      }
+    },
+    {
+      id: 'coffee_leg_l',
+      name: 'Left Leg Panel',
+      role: `H ${tableH} × D ${legSpanW} mm`,
+      color: SWISS_PALETTE[1],
+      points2D: rectPoly(xSplit1, -hy, xSplit2, yLegTop),
+      sharedWith: 'Vertical slab leg supporting the left side.',
+      assembled: {
+        pivot2D: [rLegL.cx, rLegL.cy],
+        pos3D: [-legXOffset, rLegL.w / 2, 0],
+        uAxis: [0, 1, 0],
+        vAxis: [0, 0, -1]
+      }
+    },
+    {
+      id: 'coffee_leg_r',
+      name: 'Right Leg Panel',
+      role: `H ${tableH} × D ${legSpanW} mm`,
+      color: SWISS_PALETTE[2],
+      points2D: rectPoly(xSplit2, -hy, hx, yLegTop),
+      sharedWith: 'Vertical slab leg supporting the right side.',
+      assembled: {
+        pivot2D: [rLegR.cx, rLegR.cy],
+        pos3D: [legXOffset, rLegR.w / 2, 0],
+        uAxis: [0, 1, 0],
+        vAxis: [0, 0, -1]
+      }
+    },
+    {
+      id: 'coffee_brace',
+      name: 'Lower Magazine Under-Shelf',
+      role: `${2 * tableH} × ${W - legSpanW} mm`,
+      color: SWISS_PALETTE[3],
+      points2D: rectPoly(xSplit1, yLegTop, hx, hy),
+      sharedWith: 'Zero-waste strip spanning horizontally between the two legs as a low magazine shelf.',
+      assembled: {
+        pivot2D: [rShelf.cx, rShelf.cy],
+        pos3D: [0, Math.round(rLegL.w * 0.38), 0],
+        uAxis: [1, 0, 0],
+        vAxis: [0, 0, -1]
+      }
+    }
+  ];
+
+  return {
+    pieces,
+    handles: [],
+    summaryDims: {
+      width: Math.round(rTop.w),
+      depth: Math.round(rTop.h),
+      height: Math.round(rLegL.w + T),
+      nomWidth: topL,
+      nomDepth: topW,
+      nomHeight: tableH + T,
+      primaryHeight: Math.round(rLegL.w + T),
+      ergonomicNote: '4 PARTS · COFFEE TABLE'
     }
   };
 }
@@ -2079,187 +2188,170 @@ function generateConcentricTableGeometry() {
 }
 
 // ============================================================================
-// 05 / X-CORNER BOOMERANG TABLE (FIXED CLEAN TOP-RIGHT & BOTTOM-LEFT CORNERS)
+// 06 / XL TRAPEZOID TABLE (MULTI-BOARD 2.4M TO 4.8M PARAMETRIC TRAPEZOID TABLE)
+// - Composed of 2 or 3 standard boards stacked vertically on the cutting layout
+// - Trapezoidal tabletop segments share angled cuts with tapered A-frame legs!
 // ============================================================================
-function generateCrossLegTableGeometry() {
+function generateTrapezoidTableGeometry() {
   const T = state.thickness;
-  const p = state.params.crossLegTable;
+  const p = state.params.trapezoidTable;
 
-  const L = p.boardLength;
-  const W = p.boardWidth;
-  const waist = p.legWaist;
-  const rFillet = p.cornerRadius;
+  const totalL = p.tableLength;         // 2400 .. 4800 mm (default 4000 mm = 4 meters!)
+  const wWide = p.wideEndWidth;         // 1000 .. 1400 mm (default 1220 mm)
+  const wNarrow = clamp(p.narrowEndWidth, 560, wWide - 80); // 600 .. 1000 mm
+  const tableH = p.tableHeight;         // 700 .. 780 mm
 
+  // Split total length into N modular boards (each board <= 2440 mm -> 2 boards for up to 4800mm!)
+  const nTopBoards = totalL > 2440 ? 2 : 1;
+  const segL = Math.round(totalL / nTopBoards); // e.g., 2000 mm per board for 4000 mm table
+  const wMid = Math.round((wWide + wNarrow) / 2);
+
+  // Total 2D layout stacks (nTopBoards + 1) boards:
+  // - Top boards (each segL × wWide) hold the Trapezoid Tabletop Segment + 2 Tapered Longitudinal Apron Beams!
+  // - Bottom Leg Board (segL × tableH) holds the 3 Tapered Trestle Leg Panels (Wide, Mid, Narrow) + Center Spine!
+  const L = segL;
+  const W = nTopBoards * wWide + tableH;
   state.sheetL = L;
   state.sheetW = W;
 
   const hx = L / 2;
   const hy = W / 2;
 
-  const armSpanX = Math.round(L * 0.54);
-  const armSpanY = Math.round(W * 0.74);
-  const tipStep = 22;
-  const cornerBevel = 36;
-
-  // Shared inner cut path for Top-Left L-Leg (progressing from left edge up to top edge):
-  const tlInnerCut = roundOpenPolyline(
-    [
-      [-hx, hy - armSpanY],
-      [-hx + tipStep, hy - armSpanY + 12],
-      [-hx + waist, hy - waist],
-      [-hx + armSpanX - 12, hy - tipStep],
-      [-hx + armSpanX, hy]
-    ],
-    rFillet,
-    6
-  );
-
-  // Shared inner cut path for Bottom-Right L-Leg (progressing from right edge down to bottom edge):
-  const brInnerCut = roundOpenPolyline(
-    [
-      [hx, -hy + armSpanY],
-      [hx - tipStep, -hy + armSpanY - 12],
-      [hx - waist, -hy + waist],
-      [hx - armSpanX + 12, -hy + tipStep],
-      [hx - armSpanX, -hy]
-    ],
-    rFillet,
-    6
-  );
-
-  // Strictly Counterclockwise (CCW) rounded corners at Bottom-Left (-hx, -hy) and Top-Right (+hx, +hy):
-  const blCornerCCW = roundOpenPolyline(
-    [
-      [-hx, -hy + 70],
-      [-hx, -hy],
-      [-hx + 70, -hy]
-    ],
-    rFillet,
-    5
-  );
-  const trCornerCCW = roundOpenPolyline(
-    [
-      [hx, hy - 70],
-      [hx, hy],
-      [hx - 70, hy]
-    ],
-    rFillet,
-    5
-  );
-
-  // #01 Wide Rectangular Tabletop (100% monotonic CCW perimeter — zero twisted corners!)
-  const tabletopPts = [
-    ...blCornerCCW,
-    ...brInnerCut.slice().reverse(),
-    ...trCornerCCW,
-    ...tlInnerCut.slice().reverse()
-  ];
-
-  // #02 Top-Left Corner Boomerang V-Leg
-  const leg1Pts = [
-    ...tlInnerCut,
-    [-hx + cornerBevel, hy],
-    [-hx + cornerBevel * 0.45, hy - cornerBevel * 0.55],
-    [-hx, hy - cornerBevel]
-  ];
-
-  // #03 Bottom-Right Corner Boomerang V-Leg
-  const leg2Pts = [
-    ...brInnerCut,
-    [hx - cornerBevel, -hy],
-    [hx - cornerBevel * 0.45, -hy + cornerBevel * 0.55],
-    [hx, -hy + cornerBevel]
-  ];
-
   const { dInt, dExt } = getActiveKerfOffsets();
-  const D = Math.hypot(armSpanX, armSpanY);
-  const D2 = D * D;
-  const c = armSpanX / D;
-  const s = armSpanY / D;
-  const legApexH = Math.round((armSpanX * armSpanY) / D);
-  const tableTopY = Math.round(legApexH - dInt - 36);
-  const nomTableTopY = Math.round(legApexH - 36);
+  const legHNet = tableH - dExt - dInt;
 
-  const p1X = -hx + (armSpanX * armSpanY * armSpanY) / D2;
-  const p1Y = hy - (armSpanX * armSpanX * armSpanY) / D2;
+  const pieces = [];
 
-  const s45 = Math.SQRT1_2;
-  const u1 = [c * s45, -s, c * s45];
-  const v1 = [s * s45, c, s * s45];
+  // 1. Trapezoid Tabletop Segments (1 or 2 boards) + Tapered Under-Table Beams from the trapezoid offcuts!
+  for (let s = 0; s < nTopBoards; s++) {
+    const y0 = -hy + tableH + s * wWide;
+    const y1 = y0 + wWide;
+    const yMid = (y0 + y1) / 2;
 
-  const u2 = [-c * s45, s, c * s45];
-  const v2 = [-s * s45, -c, s * s45];
+    const segWLeft = s === 0 ? wWide : wMid;
+    const segWRight = s === nTopBoards - 1 ? wNarrow : wMid;
+    const hLeft = segWLeft / 2;
+    const hRight = segWRight / 2;
 
-  const pieces = [
-    {
-      id: 'tabletop',
-      name: 'Wide Rounded Tabletop (with X-Crown)',
-      role: `${L} × ${W} mm (H ${tableTopY} mm)`,
-      color: SWISS_PALETTE[0],
-      points2D: tabletopPts,
-      sharedWith: 'Clean rounded-corner tabletop; its two corner border cuts form the 2 interlocking Boomerang V-Legs.',
+    // Tabletop segment polygon (trapezoid centered on yMid):
+    const topPoly = [
+      [-hx, yMid - hLeft],
+      [hx, yMid - hRight],
+      [hx, yMid + hRight],
+      [-hx, yMid + hLeft]
+    ];
+
+    const segCenterX = -totalL / 2 + segL * (s + 0.5);
+
+    pieces.push({
+      id: `trap_top_${s + 1}`,
+      name: `Trapezoid Tabletop Segment 0${s + 1} (Board ${s + 1})`,
+      role: `${segL} × ${segWLeft}/${segWRight} mm`,
+      color: SWISS_PALETTE[s % SWISS_PALETTE.length],
+      points2D: topPoly,
+      sharedWith: `Board 0${s + 1}: shares its angled trapezoid edges with Under-Table Structural Beams.`,
       assembled: {
-        pivot2D: [0, 0],
-        pos3D: [0, tableTopY, 0],
+        pivot2D: [0, yMid],
+        pos3D: [segCenterX, legHNet + T / 2 + 0.5, 0],
         uAxis: [1, 0, 0],
         vAxis: [0, 0, -1]
       }
-    },
-    {
-      id: 'leg_x1',
-      name: 'Corner Boomerang V-Leg 01 (+45°)',
-      role: `Arms ${armSpanX}×${armSpanY} mm`,
-      color: SWISS_PALETTE[1],
-      points2D: leg1Pts,
-      sharedWith: 'Slim L-strip from Top-Left corner; stands inverted as a V-leg with its apex rising through the center X-slot.',
-      assembled: {
-        pivot2D: [p1X, p1Y],
-        pos3D: [0, 0, 0],
-        uAxis: u1,
-        vAxis: v1
-      }
-    },
-    {
-      id: 'leg_x2',
-      name: 'Corner Boomerang V-Leg 02 (-45°)',
-      role: `Arms ${armSpanX}×${armSpanY} mm`,
-      color: SWISS_PALETTE[2],
-      points2D: leg2Pts,
-      sharedWith: 'Slim L-strip from Bottom-Right corner; interlocks at 90° with V-Leg 01 to form the 4-legged X-base.',
-      assembled: {
-        pivot2D: [-p1X, -p1Y],
-        pos3D: [0, 0, 0],
-        uAxis: u2,
-        vAxis: v2
-      }
-    }
-  ];
+    });
 
-  const handles = [
-    {
-      id: 'h_x_waist',
-      x: -hx + waist,
-      y: hy - waist,
-      label: 'Drag to adjust Corner V-Leg Waist Width (15mm steps)',
-      onDrag: (nx) => {
-        const rawW = nx - (-hx);
-        state.params.crossLegTable.legWaist = snapToStep(rawW, 15, 90, 150);
+    // Top & Bottom triangular/trapezoidal offcuts become Structural Longitudinal Apron Beams under the table!
+    if (wWide - segWRight > 20) {
+      const beamTopPoly = [
+        [-hx, yMid + hLeft],
+        [hx, yMid + hRight],
+        [hx, y1],
+        [-hx, y1]
+      ].filter((pt, idx, arr) => idx === 0 || Math.hypot(pt[0] - arr[idx - 1][0], pt[1] - arr[idx - 1][1]) > 1);
+
+      const beamBotPoly = [
+        [-hx, y0],
+        [hx, y0],
+        [hx, yMid - hRight],
+        [-hx, yMid - hLeft]
+      ].filter((pt, idx, arr) => idx === 0 || Math.hypot(pt[0] - arr[idx - 1][0], pt[1] - arr[idx - 1][1]) > 1);
+
+      const beamZ = Math.round(Math.min(hLeft, hRight) * 0.55);
+
+      if (beamTopPoly.length >= 3) {
+        pieces.push({
+          id: `trap_beam_top_${s + 1}`,
+          name: `Longitudinal Apron Beam ${s + 1}A (Board ${s + 1})`,
+          role: `L ${segL} mm (Trapezoid Offcut)`,
+          color: SWISS_PALETTE[(s + 4) % SWISS_PALETTE.length],
+          points2D: beamTopPoly,
+          sharedWith: 'Zero-waste angled offcut from tabletop; mounted vertically underneath as anti-sag beam.',
+          assembled: {
+            pivot2D: [0, y1 - dInt],
+            pos3D: [segCenterX, legHNet, -beamZ],
+            uAxis: [1, 0, 0],
+            vAxis: [0, 1, 0]
+          }
+        });
+      }
+      if (beamBotPoly.length >= 3) {
+        pieces.push({
+          id: `trap_beam_bot_${s + 1}`,
+          name: `Longitudinal Apron Beam ${s + 1}B (Board ${s + 1})`,
+          role: `L ${segL} mm (Trapezoid Offcut)`,
+          color: SWISS_PALETTE[(s + 5) % SWISS_PALETTE.length],
+          points2D: beamBotPoly,
+          sharedWith: 'Zero-waste angled offcut from tabletop; mounted vertically underneath as anti-sag beam.',
+          assembled: {
+            pivot2D: [0, y0 + dInt],
+            pos3D: [segCenterX, legHNet, beamZ],
+            uAxis: [1, 0, 0],
+            vAxis: [0, -1, 0]
+          }
+        });
       }
     }
-  ];
+  }
+
+  // 2. Bottom Leg Board (y in [-hy .. -hy + tableH]): 3 Vertical Trestle Leg Panels (Wide, Center, Narrow)
+  const legY0 = -hy;
+  const legY1 = -hy + tableH;
+  const nLegs = nTopBoards + 1; // 3 legs for 2 boards (4m table), 2 legs for 1 board
+  const legColW = L / nLegs;
+
+  for (let i = 0; i < nLegs; i++) {
+    const lx0 = -hx + i * legColW;
+    const lx1 = lx0 + legColW;
+    const rLeg = getPostKerfRect(lx0, legY0, lx1, legY1, hx, hy, dInt, dExt);
+    const tPos = nLegs === 1 ? 0.5 : i / (nLegs - 1);
+    const legWorldX = -totalL * 0.38 + tPos * (totalL * 0.76);
+
+    pieces.push({
+      id: `trap_leg_${i + 1}`,
+      name: `Trestle Leg Panel 0${i + 1} (Leg Board)`,
+      role: `W ${Math.round(legColW)} × H ${tableH} mm`,
+      color: SWISS_PALETTE[(i + 2) % SWISS_PALETTE.length],
+      points2D: rectPoly(lx0, legY0, lx1, legY1),
+      sharedWith: 'Full-height vertical trestle leg supporting the multi-board trapezoid tabletop.',
+      assembled: {
+        pivot2D: [rLeg.cx, rLeg.cy],
+        pos3D: [legWorldX, rLeg.h / 2, 0],
+        uAxis: [0, 0, -1],
+        vAxis: [0, 1, 0]
+      }
+    });
+  }
 
   return {
     pieces,
-    handles,
+    handles: [],
     summaryDims: {
-      width: Math.round(L - 2 * dExt),
-      depth: Math.round(W - 2 * dExt),
-      height: tableTopY + T,
-      nomWidth: L,
-      nomDepth: W,
-      nomHeight: nomTableTopY + T,
-      primaryHeight: tableTopY + T,
-      ergonomicNote: '3 PARTS · X-CROWN TABLE'
+      width: Math.round(totalL - 2 * dExt),
+      depth: Math.round(wWide - 2 * dExt),
+      height: Math.round(legHNet + T),
+      nomWidth: totalL,
+      nomDepth: wWide,
+      nomHeight: tableH + T,
+      primaryHeight: totalL,
+      ergonomicNote: `${nTopBoards + 1} BOARDS · TRAPEZOID XL`
     }
   };
 }
@@ -2282,7 +2374,7 @@ function generateShelfGeometry() {
   const nPairs = p.uprightPairs;       // 2 pairs (4 fins, 3 bays) or 3 pairs (6 fins, 5 bays)
   const shelfW = p.shelfWidth;         // Total horizontal bay material width (default 1100mm -> L = 2440mm!)
   const shelfD = p.shelfDepth;         // Average fin depth (default 305mm -> W = 1220mm!)
-  const zigAmp = clamp(p.zigZagAmp, 20, shelfD * 0.25);
+  const zigAmp = clamp(p.zigZagAmp, 0, shelfD * 0.25); // 0 mm = Straight Line, >0 mm = Chevron Teeth/Curves!
   const rFillet = p.cornerRadius;
 
   const endMargin = 70;                // 4 * 300 + 2 * 70 = 1340mm; 1340 + 1100 = 2440mm Standard Sheet!
@@ -2300,6 +2392,12 @@ function generateShelfGeometry() {
   const xSplit = -hx + totalHeight;
 
   const buildChevronCut = (yMid) => {
+    if (zigAmp < 1) {
+      return [
+        [-hx, yMid],
+        [xSplit, yMid]
+      ];
+    }
     const rawPts = [];
     rawPts.push([-hx, yMid - zigAmp * 0.55]);
     for (let i = 0; i < nShelves; i++) {
@@ -2474,67 +2572,56 @@ function generateCabinetGeometry() {
   const T = state.thickness;
   const p = state.params.cabinet;
 
-  const nBoards = p.boardCount;                       // 1 or 2 standard 122×244 cm (2440×1220 mm) boards
   const doorInset = 25;                               // Fixed 25 mm frame reveal in front of the inset doors!
   const shelfRecess = clamp(p.shelfRecess, 60, 100);  // Interior shelf setback (= height of Rear Reinforcement Rails!)
   const doorRad = (p.doorOpenAngle * Math.PI) / 180;
   const cosD = Math.cos(doorRad);
   const sinD = Math.sin(doorRad);
 
-  if (nBoards === 1) {
-    // ========================================================================
-    // 1 STANDARD SHEET: 2440 × 1220 MM (122 × 244 CM — 100.0% ZERO WASTE!)
-    // Exact 122×244 Sheet Identity:
-    // - 6 columns of width `cabD` + 1 column of width `doorH` = 2440 mm
-    //   => doorH = 2440 - 6 * cabD
-    // - Side Wall height `cabH` + Partition height `doorH` = 1220 mm
-    //   => cabH = 1220 - doorH
-    // ========================================================================
-    const L = 2440;
-    const W = 1220;
-    state.sheetL = L;
-    state.sheetW = W;
+  // Single Board Credenza with Custom Width & Depth (Default 1220 × 330 mm -> Exact 2440 × 1220 mm Standard Sheet!)
+  const cabW = clamp(p.cabinetWidth || 1220, 920, 1520);
+  const cabD = clamp(p.cabinetDepth || 330, 300, 400);
+  const doorH = 460;                                  // Standard door compartment height (460 mm)
+  const L = 6 * cabD + doorH;                         // Default: 6 * 330 + 460 = 2440 mm!
+  const W = cabW;                                     // Default: 1220 mm!
+  state.sheetL = L;
+  state.sheetW = W;
 
-    const hx = L / 2;   // 1220
-    const hy = W / 2;   // 610
+  const hx = L / 2;
+  const hy = W / 2;
 
-    const cabW = 1220;  // Full 122 cm board width forms the clear interior cabinet span!
-    const cabD = clamp(p.cabinetDepth, 310, 350);
-    const doorH = L - 6 * cabD;                       // e.g. for cabD=330 -> doorH = 460 mm
-    const cabH = W - doorH;                           // e.g. for cabD=330 -> cabH = 760 mm
-    const plinthBayH = cabH - doorH;                  // e.g. 760 - 460 = 300 mm open lower bay!
-    const shelfD = cabD - shelfRecess;                // Recessed depth of interior shelves & partition
+  const cabH = Math.max(doorH + 220, W - doorH);      // Default: 1220 - 460 = 760 mm
+  const shelfD = cabD - shelfRecess;                  // Recessed depth of interior shelves
 
-    // 7 Vertical Columns along L = 2440 mm:
-    const x0 = -hx;
-    const x1 = x0 + cabD;   // Col 1: Top Frame Panel
-    const x2 = x1 + cabD;   // Col 2: Bottom Frame Base Panel
-    const x3 = x2 + cabD;   // Col 3: Upper Left & Right Recessed Shelves + Upper Rear Reinforcement Rail
-    const x4 = x3 + cabD;   // Col 4: Lower Left & Right Recessed Shelves + Lower Rear Reinforcement Rail
-    const x5 = x4 + cabD;   // Col 5: Left Full-Height Frame Wall + Central Partition + Rear Spine Cleat
-    const x6 = x5 + cabD;   // Col 6: Right Full-Height Frame Wall + Rear Plinth Stiffener
-    const x7 = hx;          // Col 7 (width = doorH): Left & Right 25mm-Inset Front Doors
+  // 7 Vertical Columns along L:
+  const x0 = -hx;
+  const x1 = x0 + cabD;   // Col 1: Top Frame Panel
+  const x2 = x1 + cabD;   // Col 2: Bottom Frame Base Panel
+  const x3 = x2 + cabD;   // Col 3: Upper Left & Right Recessed Shelves + Upper Rear Reinforcement Rail
+  const x4 = x3 + cabD;   // Col 4: Lower Left & Right Recessed Shelves + Lower Rear Reinforcement Rail
+  const x5 = x4 + cabD;   // Col 5: Left Full-Height Frame Wall + Central Partition (#13)
+  const x6 = x5 + cabD;   // Col 6: Right Full-Height Frame Wall + Left Bay Subdivision for #07 (#14)
+  const x7 = hx;          // Col 7 (width = doorH): Left & Right 25mm-Inset Front Doors
 
-    // Post-Kerf Exact Mating Dimensions for 1-Sheet 122×244 Credenza Cabinet:
-    const { dInt, dExt } = getActiveKerfOffsets();
-    const rTop = getPostKerfRect(x0, -hy, x1, hy, hx, hy, dInt, dExt);
-    const rBot = getPostKerfRect(x1, -hy, x2, hy, hx, hy, dInt, dExt);
-    const rSideL = getPostKerfRect(x4, -hy, x5, -hy + cabH, hx, hy, dInt, dExt);
-    const rSideR = getPostKerfRect(x5, -hy, x6, -hy + cabH, hx, hy, dInt, dExt);
-    const rDoorL = getPostKerfRect(x6, 0, x7, hy, hx, hy, dInt, dExt);
-    const rDoorR = getPostKerfRect(x6, -hy, x7, 0, hx, hy, dInt, dExt);
-    const rShelfUL = getPostKerfRect(x2, 0, x2 + shelfD, hy, hx, hy, dInt, dExt);
-    const rShelfUR = getPostKerfRect(x2, -hy, x2 + shelfD, 0, hx, hy, dInt, dExt);
-    const rShelfLL = getPostKerfRect(x3, 0, x3 + shelfD, hy, hx, hy, dInt, dExt);
-    const rShelfLR = getPostKerfRect(x3, -hy, x3 + shelfD, 0, hx, hy, dInt, dExt);
-    const rBraceU = getPostKerfRect(x2 + shelfD, -hy, x3, hy, hx, hy, dInt, dExt);
-    const rBraceL = getPostKerfRect(x3 + shelfD, -hy, x4, hy, hx, hy, dInt, dExt);
-    const rDiv = getPostKerfRect(x4, -hy + cabH, x4 + shelfD, hy, hx, hy, dInt, dExt);
-    const rCleat = getPostKerfRect(x4 + shelfD, -hy + cabH, x5, hy, hx, hy, dInt, dExt);
-    const rFin = getPostKerfRect(x5, -hy + cabH, x6, hy, hx, hy, dInt, dExt);
+  // Post-Kerf Exact Mating Dimensions:
+  const { dInt, dExt } = getActiveKerfOffsets();
+  const rTop = getPostKerfRect(x0, -hy, x1, hy, hx, hy, dInt, dExt);
+  const rBot = getPostKerfRect(x1, -hy, x2, hy, hx, hy, dInt, dExt);
+  const rSideL = getPostKerfRect(x4, -hy, x5, -hy + cabH, hx, hy, dInt, dExt);
+  const rSideR = getPostKerfRect(x5, -hy, x6, -hy + cabH, hx, hy, dInt, dExt);
+  const rDoorL = getPostKerfRect(x6, 0, x7, hy, hx, hy, dInt, dExt);
+  const rDoorR = getPostKerfRect(x6, -hy, x7, 0, hx, hy, dInt, dExt);
+  const rShelfUL = getPostKerfRect(x2, 0, x2 + shelfD, hy, hx, hy, dInt, dExt);
+  const rShelfUR = getPostKerfRect(x2, -hy, x2 + shelfD, 0, hx, hy, dInt, dExt);
+  const rShelfLL = getPostKerfRect(x3, 0, x3 + shelfD, hy, hx, hy, dInt, dExt);
+  const rShelfLR = getPostKerfRect(x3, -hy, x3 + shelfD, 0, hx, hy, dInt, dExt);
+  const rBraceU = getPostKerfRect(x2 + shelfD, -hy, x3, hy, hx, hy, dInt, dExt);
+  const rBraceL = getPostKerfRect(x3 + shelfD, -hy, x4, hy, hx, hy, dInt, dExt);
+  const rDiv = getPostKerfRect(x4, -hy + cabH, x5, hy, hx, hy, dInt, dExt);
+  const rSub07 = getPostKerfRect(x5, -hy + cabH, x6, hy, hx, hy, dInt, dExt);
 
-    const cabWNet = rTop.h;
-    const cabDNet = rSideL.w;
+  const cabWNet = rTop.h;
+  const cabDNet = rSideL.w;
     const cabHNet = rSideL.h;
     const doorHNet = rDoorL.w;
 
@@ -2707,58 +2794,44 @@ function generateCabinetGeometry() {
       },
       {
         id: 'rear_brace_lower',
-        name: 'Lower Rear Reinforcement Rail (From Shelf Recess)',
+        name: 'Lower Rear Reinforcement Rail (Behind #09 & #10)',
         role: `${cabW} × ${shelfRecess} mm (Rear Structural Brace)`,
         color: SWISS_PALETTE[1],
         points2D: rectPoly(x3 + shelfD, -hy, x4, hy),
-        sharedWith: '100% leftover strip from recessing the Lower Compartment Shelves (#09–#10); mounted at bottom-back of frame above the base shelf!',
+        sharedWith: '100% leftover strip from recessing Shelves #09–#10; mounted directly behind #09 & #10!',
         assembled: {
           pivot2D: [rBraceL.cx, rBraceL.cy],
-          pos3D: [0, T + rBraceL.w / 2 + 0.5, rearRailZ],
+          pos3D: [0, deckY + rBraceL.w / 2, rearRailZ],
           uAxis: [0, 1, 0],
           vAxis: [1, 0, 0]
         }
       },
       {
         id: 'center_divider',
-        name: 'Central Recessed Vertical Partition',
-        role: `D ${shelfD} × H ${doorH} mm`,
+        name: 'Central Vertical Partition',
+        role: `D ${cabD} × H ${doorH} mm`,
         color: SWISS_PALETTE[2],
-        points2D: rectPoly(x4, -hy + cabH, x4 + shelfD, hy),
-        sharedWith: 'Upper section of Column 05; stands vertically in the center behind the 25mm-inset doors.',
+        points2D: rectPoly(x4, -hy + cabH, x5, hy),
+        sharedWith: 'Upper section of Column 05; stands vertically in the center between Left & Right compartments.',
         assembled: {
           pivot2D: [rDiv.cx, rDiv.cy],
-          pos3D: [0, upperMidY, shelfCenterZ],
+          pos3D: [0, upperMidY, -cabDNet / 2 + T + rDiv.w / 2 - 15],
           uAxis: [0, 0, 1],
           vAxis: [0, 1, 0]
         }
       },
       {
-        id: 'rear_center_cleat',
-        name: 'Rear Central Partition Cleat (From Recess)',
-        role: `${shelfRecess} × ${doorH} mm`,
-        color: SWISS_PALETTE[3],
-        points2D: rectPoly(x4 + shelfD, -hy + cabH, x5, hy),
-        sharedWith: 'Leftover recess strip from Central Partition (#13); reinforces the central rear spine.',
-        assembled: {
-          pivot2D: [rCleat.cx, rCleat.cy],
-          pos3D: [0, upperMidY, rearRailZ - T - 0.5],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'rear_plinth_fin',
-        name: 'Lower Plinth Center Support Fin',
+        id: 'left_bay_subdivision',
+        name: 'Interior Subdivision for #07 (Left Bay)',
         role: `D ${cabD} × H ${doorH} mm`,
         color: SWISS_PALETTE[4],
         points2D: rectPoly(x5, -hy + cabH, x6, hy),
-        sharedWith: 'Upper section of Column 06; braces the rear center of the cabinet frame.',
+        sharedWith: 'Upper section of Column 06; subdivides the Left Bay (#07) into two organized compartments.',
         assembled: {
-          pivot2D: [rFin.cx, rFin.cy],
-          pos3D: [0, T + (cabHNet - doorHNet - T) / 2, -cabDNet / 2 + T * 1.5 + 1],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, 1]
+          pivot2D: [rSub07.cx, rSub07.cy],
+          pos3D: [-bayCenterX, upperMidY, -cabDNet / 2 + T + rSub07.w / 2 - 15],
+          uAxis: [0, 0, 1],
+          vAxis: [0, 1, 0]
         }
       }
     ];
@@ -2786,365 +2859,401 @@ function generateCabinetGeometry() {
       }
     ];
 
-    return {
-      pieces,
-      handles,
-      summaryDims: {
-        width: Math.round(cabWNet + T * 2),
-        depth: Math.round(cabDNet),
-        height: Math.round(cabHNet),
-        nomWidth: cabW + T * 2,
-        nomDepth: cabD,
-        nomHeight: cabH,
-        primaryHeight: Math.round(cabHNet),
-        ergonomicNote: `1 STD SHEET 122×244 · 25MM INSET`
-      }
-    };
-  } else {
-    // ========================================================================
-    // 2 STANDARD SHEETS: 2 × (2440 × 1220 MM) = 2440 × 2440 MM (100% ZERO WASTE!)
-    // - Sheet 01 (y in [-1220 .. 0], 2440 × 1220 mm) and Sheet 02 (y in [0 .. +1220], 2440 × 1220 mm)
-    // - Zero pieces cross the seam y = 0 between Sheet 01 and Sheet 02!
-    // - Builds a Grand 1600 mm Wide Credenza with 25mm-Inset Doors, 4 Recessed Shelves,
-    //   and 2 Full-Width Rear Reinforcement Rails cut from the shelf recess strips!
-    // ========================================================================
-    const L = 2440;
-    const W = 2440; // 2 standard 2440×1220mm boards!
-    state.sheetL = L;
-    state.sheetW = W;
+  return {
+    pieces,
+    handles,
+    summaryDims: {
+      width: Math.round(cabWNet + T * 2),
+      depth: Math.round(cabDNet),
+      height: Math.round(cabHNet),
+      nomWidth: cabW + T * 2,
+      nomDepth: cabD,
+      nomHeight: cabH,
+      primaryHeight: Math.round(cabHNet),
+      ergonomicNote: `1 BOARD · 25MM INSET`
+    }
+  };
+}
 
-    const hx = L / 2; // 1220
-    const hy = W / 2; // 1220
+// ============================================================================
+// 09 / LOW 1-TIER CREDENZA (COMPACT SINGLE-LEVEL SHELF CREDENZA · ZERO WASTE)
+// ============================================================================
+function generateLowCredenzaGeometry() {
+  const T = state.thickness;
+  const p = state.params.lowCredenza;
 
-    const cabD = clamp(p.cabinetDepth + 90, 400, 440); // 400 .. 440 mm (default 420 mm)
-    const cabW = L - 2 * cabD;                         // For cabD=420 -> cabW = 1600 mm!
-    const xSplit = -hx + cabW;                         // +380 mm
-    const xRightMid = xSplit + cabD;                   // +800 mm
-    const xMidLeft = (-hx + xSplit) / 2;
+  const cabW = clamp(p.cabinetWidth || 1220, 920, 1520);
+  const cabD = clamp(p.cabinetDepth || 340, 300, 420);
+  const cabH = clamp(p.cabinetHeight || 500, 440, 600);
+  const doorInset = 25;
+  const shelfRecess = 80;
+  const shelfD = cabD - shelfRecess;
+  const doorRad = ((p.doorOpenAngle || 0) * Math.PI) / 180;
+  const cosD = Math.cos(doorRad);
+  const sinD = Math.sin(doorRad);
 
-    // Sheet 01 (Bottom Sheet: y in [-1220 .. 0], height = 1220 mm):
-    const s1_y1 = -hy + cabD;                          // Top of Top Frame Panel
-    const s1_y2 = s1_y1 + cabD;                        // Top of Bottom Frame Base Panel
-    const remH1 = 1220 - 2 * cabD;                     // e.g. 1220 - 840 = 380 mm
-    const shelfD = remH1 - shelfRecess;                // Recessed shelf depth (e.g. 380 - 80 = 300 mm)
-    const s1_y3 = s1_y2 + shelfD;                      // Top of Upper Left & Right Recessed Shelves
-    // [s1_y3 .. 0] has height = shelfRecess (Upper Rear Reinforcement Rail!)
+  // Single compact board:
+  // Col 1 (cabD): Top Panel
+  // Col 2 (cabD): Bottom Panel
+  // Col 3 (cabD): Single Interior Shelf (Left & Right, depth = shelfD) + Rear Reinforcement Rail (shelfRecess)
+  // Col 4 (cabD): Left Side Wall (cabH) + Right Side Wall (cabH) [or stacked across W]
+  // Col 5 (cabH): Left & Right 25mm-Inset Doors + Central Vertical Divider!
+  const L = 4 * cabD + cabH;
+  const W = cabW;
+  state.sheetL = L;
+  state.sheetW = W;
 
-    const cabH = 2 * cabD;                             // 840 mm full-height Side Walls on Sheet 01 Right!
-    const doorH = 540;                                 // 540 mm tall 25mm-inset doors on Sheet 02!
-    const plinthBayH = cabH - doorH;                   // 300 mm open lower plinth bay!
+  const hx = L / 2;
+  const hy = W / 2;
 
-    // Sheet 02 (Top Sheet: y in [0 .. +1220], height = 1220 mm):
-    const s2_y1 = doorH;                               // [0 .. doorH]: Left & Right 25mm-Inset Doors
-    const s2_y2 = s2_y1 + shelfD;                      // [doorH .. doorH+shelfD]: Lower Left & Right Recessed Shelves
-    const s2_y3 = s2_y2 + shelfRecess;                 // [s2_y2 .. s2_y3]: Lower Rear Reinforcement Rail (height = shelfRecess!)
-    // [s2_y3 .. hy] has height = 1220 - doorH - remH1 = 300 mm (Open Plinth Sub-Deck!)
+  const x0 = -hx;
+  const x1 = x0 + cabD;
+  const x2 = x1 + cabD;
+  const x3 = x2 + cabD;
+  const x4 = x3 + cabD;
+  const x5 = hx;
 
-    const { dInt, dExt } = getActiveKerfOffsets();
-    const rTop = getPostKerfRect(-hx, -hy, xSplit, s1_y1, hx, hy, dInt, dExt, true);
-    const rBot = getPostKerfRect(-hx, s1_y1, xSplit, s1_y2, hx, hy, dInt, dExt, true);
-    const rSideL = getPostKerfRect(xSplit, -hy, xRightMid, -hy + cabH, hx, hy, dInt, dExt, true);
-    const rSideR = getPostKerfRect(xRightMid, -hy, hx, -hy + cabH, hx, hy, dInt, dExt, true);
-    const rDoorL = getPostKerfRect(-hx, 0, xMidLeft, s2_y1, hx, hy, dInt, dExt, true);
-    const rDoorR = getPostKerfRect(xMidLeft, 0, xSplit, s2_y1, hx, hy, dInt, dExt, true);
-    const rShelfUL = getPostKerfRect(-hx, s1_y2, xMidLeft, s1_y3, hx, hy, dInt, dExt, true);
-    const rShelfUR = getPostKerfRect(xMidLeft, s1_y2, xSplit, s1_y3, hx, hy, dInt, dExt, true);
-    const rShelfLL = getPostKerfRect(-hx, s2_y1, xMidLeft, s2_y2, hx, hy, dInt, dExt, true);
-    const rShelfLR = getPostKerfRect(xMidLeft, s2_y1, xSplit, s2_y2, hx, hy, dInt, dExt, true);
-    const rBraceU = getPostKerfRect(-hx, s1_y3, xSplit, 0, hx, hy, dInt, dExt, true);
-    const rBraceL = getPostKerfRect(-hx, s2_y2, xSplit, s2_y3, hx, hy, dInt, dExt, true);
-    const rSubDeck = getPostKerfRect(-hx, s2_y3, xSplit, hy, hx, hy, dInt, dExt, true);
-    const rDiv = getPostKerfRect(xSplit, -hy + cabH, xRightMid, 0, hx, hy, dInt, dExt, true);
-    const rFin = getPostKerfRect(xRightMid, -hy + cabH, hx, 0, hx, hy, dInt, dExt, true);
-    const rBackL = getPostKerfRect(xSplit, 0, xRightMid, hy, hx, hy, dInt, dExt, true);
-    const rBackR = getPostKerfRect(xRightMid, 0, hx, hy, hx, hy, dInt, dExt, true);
+  const sideH = Math.min(cabH, Math.floor(W / 2));
+  const { dInt, dExt } = getActiveKerfOffsets();
 
-    const cabWNet = rTop.w;
-    const cabDNet = rSideL.w;
-    const cabHNet = rSideL.h;
-    const doorHNet = rDoorL.h;
+  const rTop = getPostKerfRect(x0, -hy, x1, hy, hx, hy, dInt, dExt);
+  const rBot = getPostKerfRect(x1, -hy, x2, hy, hx, hy, dInt, dExt);
+  const rShelfL = getPostKerfRect(x2, 0, x2 + shelfD, hy, hx, hy, dInt, dExt);
+  const rShelfR = getPostKerfRect(x2, -hy, x2 + shelfD, 0, hx, hy, dInt, dExt);
+  const rBrace = getPostKerfRect(x2 + shelfD, -hy, x3, hy, hx, hy, dInt, dExt);
+  const rSideL = getPostKerfRect(x3, 0, x4, sideH, hx, hy, dInt, dExt);
+  const rSideR = getPostKerfRect(x3, -sideH, x4, 0, hx, hy, dInt, dExt);
+  const rDoorL = getPostKerfRect(x4, 0, x5, hy, hx, hy, dInt, dExt);
+  const rDoorR = getPostKerfRect(x4, -hy, x5, 0, hx, hy, dInt, dExt);
 
-    const sideWallX = cabWNet / 2 + T / 2 + 0.5;
-    const topPanelY = cabHNet - T / 2;
-    const bottomPanelY = T / 2;
-    const upperTopY = cabHNet - T;
-    const deckY = upperTopY - doorHNet + T / 2;
-    const upperMidY = upperTopY - doorHNet / 2;
-    const doorCenterZ = cabDNet / 2 - doorInset - T / 2;
-    const rearRailZ = -cabDNet / 2 + T / 2;
-    const shelfBackZ = -cabDNet / 2 + T + 1;
-    const shelfCenterZ = shelfBackZ + rShelfUL.h / 2;
-    const bayCenterX = (T / 2 + cabWNet / 2) / 2;
+  const cabWNet = rTop.h;
+  const cabDNet = rSideL.w;
+  const cabHNet = rSideL.h;
+  const sideWallX = cabWNet / 2 + T / 2 + 0.5;
+  const midY = cabHNet / 2;
+  const doorCenterZ = cabDNet / 2 - doorInset - T / 2;
+  const rearRailZ = -cabDNet / 2 + T / 2;
+  const shelfCenterZ = -cabDNet / 2 + T + 1 + rShelfL.w / 2;
+  const bayCenterX = cabWNet / 4;
 
-    const pieces = [
+  const pieces = [
+    {
+      id: 'lc_top',
+      name: 'Top Frame Panel',
+      role: `${cabW} × ${cabD} mm`,
+      color: SWISS_PALETTE[0],
+      points2D: rectPoly(x0, -hy, x1, hy),
+      sharedWith: 'Top horizontal panel of the 1-tier credenza.',
+      assembled: { pivot2D: [rTop.cx, rTop.cy], pos3D: [0, cabHNet - T / 2, 0], uAxis: [0, 0, -1], vAxis: [1, 0, 0] }
+    },
+    {
+      id: 'lc_bot',
+      name: 'Bottom Frame Panel',
+      role: `${cabW} × ${cabD} mm`,
+      color: SWISS_PALETTE[1],
+      points2D: rectPoly(x1, -hy, x2, hy),
+      sharedWith: 'Bottom horizontal base panel.',
+      assembled: { pivot2D: [rBot.cx, rBot.cy], pos3D: [0, T / 2, 0], uAxis: [0, 0, -1], vAxis: [1, 0, 0] }
+    },
+    {
+      id: 'lc_side_l',
+      name: 'Left Side Wall',
+      role: `D ${cabD} × H ${sideH} mm`,
+      color: SWISS_PALETTE[2],
+      points2D: rectPoly(x3, 0, x4, sideH),
+      sharedWith: 'Left vertical frame wall.',
+      assembled: { pivot2D: [rSideL.cx, rSideL.cy], pos3D: [-sideWallX, cabHNet / 2, 0], uAxis: [0, 0, -1], vAxis: [0, 1, 0] }
+    },
+    {
+      id: 'lc_side_r',
+      name: 'Right Side Wall',
+      role: `D ${cabD} × H ${sideH} mm`,
+      color: SWISS_PALETTE[3],
+      points2D: rectPoly(x3, -sideH, x4, 0),
+      sharedWith: 'Right vertical frame wall.',
+      assembled: { pivot2D: [rSideR.cx, rSideR.cy], pos3D: [sideWallX, cabHNet / 2, 0], uAxis: [0, 0, -1], vAxis: [0, 1, 0] }
+    },
+    {
+      id: 'lc_door_l',
+      name: 'Left 25mm-Inset Door',
+      role: `${cabW / 2} × ${cabH} mm`,
+      color: SWISS_PALETTE[4],
+      points2D: rectPoly(x4, 0, x5, hy),
+      sharedWith: 'Left front door recessed 25 mm inside the frame.',
+      assembled: { pivot2D: [rDoorL.cx, rDoorL.y1], pos3D: [-cabWNet / 2, midY, doorCenterZ], uAxis: [0, 1, 0], vAxis: [-cosD, 0, -sinD] }
+    },
+    {
+      id: 'lc_door_r',
+      name: 'Right 25mm-Inset Door',
+      role: `${cabW / 2} × ${cabH} mm`,
+      color: SWISS_PALETTE[5],
+      points2D: rectPoly(x4, -hy, x5, 0),
+      sharedWith: 'Right front door recessed 25 mm inside the frame.',
+      assembled: { pivot2D: [rDoorR.cx, rDoorR.y0], pos3D: [cabWNet / 2, midY, doorCenterZ], uAxis: [0, 1, 0], vAxis: [-cosD, 0, sinD] }
+    },
+    {
+      id: 'lc_shelf_l',
+      name: 'Single-Tier Interior Shelf Left',
+      role: `${cabW / 2} × ${shelfD} mm`,
+      color: SWISS_PALETTE[6],
+      points2D: rectPoly(x2, 0, x2 + shelfD, hy),
+      sharedWith: 'Single interior shelf level (left half).',
+      assembled: { pivot2D: [rShelfL.cx, rShelfL.cy], pos3D: [-bayCenterX, midY, shelfCenterZ], uAxis: [0, 0, 1], vAxis: [1, 0, 0] }
+    },
+    {
+      id: 'lc_shelf_r',
+      name: 'Single-Tier Interior Shelf Right',
+      role: `${cabW / 2} × ${shelfD} mm`,
+      color: SWISS_PALETTE[7],
+      points2D: rectPoly(x2, -hy, x2 + shelfD, 0),
+      sharedWith: 'Single interior shelf level (right half).',
+      assembled: { pivot2D: [rShelfR.cx, rShelfR.cy], pos3D: [bayCenterX, midY, shelfCenterZ], uAxis: [0, 0, 1], vAxis: [1, 0, 0] }
+    },
+    {
+      id: 'lc_brace',
+      name: 'Rear Reinforcement Rail',
+      role: `${cabW} × ${shelfRecess} mm`,
+      color: SWISS_PALETTE[8],
+      points2D: rectPoly(x2 + shelfD, -hy, x3, hy),
+      sharedWith: 'Leftover recess strip mounted at back of the shelf as anti-racking brace.',
+      assembled: { pivot2D: [rBrace.cx, rBrace.cy], pos3D: [0, midY, rearRailZ], uAxis: [0, 1, 0], vAxis: [1, 0, 0] }
+    }
+  ];
+
+  // Fill any remaining top/bottom strips in Col 4 as Central Divider & Rear Stiffener (100% Zero-Waste)
+  if (hy - sideH > 20) {
+    const rDivA = getPostKerfRect(x3, sideH, x4, hy, hx, hy, dInt, dExt);
+    const rDivB = getPostKerfRect(x3, -hy, x4, -sideH, hx, hy, dInt, dExt);
+    pieces.push(
       {
-        id: 'top_panel',
-        name: 'Outer Frame Top Panel (Sheet 01)',
-        role: `${cabW} × ${cabD} mm (Robust Frame)`,
-        color: SWISS_PALETTE[0],
-        points2D: rectPoly(-hx, -hy, xSplit, s1_y1),
-        sharedWith: 'Cut from Standard Sheet 01 (2440×1220); forms the top horizontal member of the robust outer frame.',
-        assembled: {
-          pivot2D: [rTop.cx, rTop.cy],
-          pos3D: [0, topPanelY, 0],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'bottom_shelf',
-        name: 'Outer Frame Bottom Base Panel (Sheet 01)',
-        role: `${cabW} × ${cabD} mm (Robust Frame)`,
-        color: SWISS_PALETTE[1],
-        points2D: rectPoly(-hx, s1_y1, xSplit, s1_y2),
-        sharedWith: 'Cut from Standard Sheet 01 (2440×1220); forms the bottom plinth base of the robust outer frame.',
-        assembled: {
-          pivot2D: [rBot.cx, rBot.cy],
-          pos3D: [0, bottomPanelY, 0],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'side_left',
-        name: 'Outer Frame Left Full-Height Wall (Sheet 01)',
-        role: `D ${cabD} × H ${cabH} mm (Robust Frame)`,
-        color: SWISS_PALETTE[2],
-        points2D: rectPoly(xSplit, -hy, xRightMid, -hy + cabH),
-        sharedWith: 'Cut from Standard Sheet 01 Right; forms the full-height left vertical member of the robust frame.',
-        assembled: {
-          pivot2D: [rSideL.cx, rSideL.cy],
-          pos3D: [-sideWallX, cabHNet / 2, 0],
-          uAxis: [0, 0, -1],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'side_right',
-        name: 'Outer Frame Right Full-Height Wall (Sheet 01)',
-        role: `D ${cabD} × H ${cabH} mm (Robust Frame)`,
-        color: SWISS_PALETTE[3],
-        points2D: rectPoly(xRightMid, -hy, hx, -hy + cabH),
-        sharedWith: 'Cut from Standard Sheet 01 Far-Right; forms the full-height right vertical member of the robust frame.',
-        assembled: {
-          pivot2D: [rSideR.cx, rSideR.cy],
-          pos3D: [sideWallX, cabHNet / 2, 0],
-          uAxis: [0, 0, -1],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'door_left',
-        name: 'Left 25mm-Inset Cabinet Door (Sheet 02)',
-        role: `${cabW / 2} × ${doorH} mm (25mm Recessed)`,
-        color: SWISS_PALETTE[4],
-        points2D: rectPoly(-hx, 0, xMidLeft, s2_y1),
-        sharedWith: 'Cut from Standard Sheet 02; sits inside the outer frame recessed by 25 mm from the front edge.',
-        assembled: {
-          pivot2D: [rDoorL.x0, rDoorL.cy],
-          pos3D: [-cabWNet / 2, upperMidY, doorCenterZ],
-          uAxis: [cosD, 0, sinD],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'door_right',
-        name: 'Right 25mm-Inset Cabinet Door (Sheet 02)',
-        role: `${cabW / 2} × ${doorH} mm (25mm Recessed)`,
-        color: SWISS_PALETTE[5],
-        points2D: rectPoly(xMidLeft, 0, xSplit, s2_y1),
-        sharedWith: 'Cut from Standard Sheet 02; sits inside the outer frame recessed by 25 mm from the front edge.',
-        assembled: {
-          pivot2D: [rDoorR.x1, rDoorR.cy],
-          pos3D: [cabWNet / 2, upperMidY, doorCenterZ],
-          uAxis: [cosD, 0, -sinD],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'shelf_upper_left',
-        name: 'Upper Left Recessed Interior Shelf (Sheet 01)',
-        role: `${cabW / 2} × ${shelfD} mm (Recessed)`,
-        color: SWISS_PALETTE[6],
-        points2D: rectPoly(-hx, s1_y2, xMidLeft, s1_y3),
-        sharedWith: 'Recessed behind the 25mm-inset Left Door; its top cutoff strip (#11) becomes the Upper Rear Reinforcement!',
-        assembled: {
-          pivot2D: [rShelfUL.cx, rShelfUL.cy],
-          pos3D: [-bayCenterX, upperMidY, shelfCenterZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'shelf_upper_right',
-        name: 'Upper Right Recessed Interior Shelf (Sheet 01)',
-        role: `${cabW / 2} × ${shelfD} mm (Recessed)`,
-        color: SWISS_PALETTE[7],
-        points2D: rectPoly(xMidLeft, s1_y2, xSplit, s1_y3),
-        sharedWith: 'Recessed behind the 25mm-inset Right Door; its top cutoff strip (#11) becomes the Upper Rear Reinforcement!',
-        assembled: {
-          pivot2D: [rShelfUR.cx, rShelfUR.cy],
-          pos3D: [bayCenterX, upperMidY, shelfCenterZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'shelf_lower_left',
-        name: 'Lower Left Recessed Compartment Deck (Sheet 02)',
-        role: `${cabW / 2} × ${shelfD} mm (Recessed)`,
-        color: SWISS_PALETTE[8],
-        points2D: rectPoly(-hx, s2_y1, xMidLeft, s2_y2),
-        sharedWith: 'Forms the lower recessed floor of the left compartment; its cutoff strip (#12) becomes the Lower Rear Reinforcement!',
-        assembled: {
-          pivot2D: [rShelfLL.cx, rShelfLL.cy],
-          pos3D: [-bayCenterX, deckY, shelfCenterZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'shelf_lower_right',
-        name: 'Lower Right Recessed Compartment Deck (Sheet 02)',
-        role: `${cabW / 2} × ${shelfD} mm (Recessed)`,
+        id: 'lc_div_top',
+        name: 'Upper Center Divider',
+        role: `D ${cabD} × H ${Math.round(hy - sideH)} mm`,
         color: SWISS_PALETTE[9],
-        points2D: rectPoly(xMidLeft, s2_y1, xSplit, s2_y2),
-        sharedWith: 'Forms the lower recessed floor of the right compartment; its cutoff strip (#12) becomes the Lower Rear Reinforcement!',
-        assembled: {
-          pivot2D: [rShelfLR.cx, rShelfLR.cy],
-          pos3D: [bayCenterX, deckY, shelfCenterZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
+        points2D: rectPoly(x3, sideH, x4, hy),
+        sharedWith: 'Zero-waste strip from Column 04; braces center compartment.',
+        assembled: { pivot2D: [rDivA.cx, rDivA.cy], pos3D: [0, cabHNet - T - rDivA.h / 2, -cabDNet / 2 + rDivA.w / 2], uAxis: [0, 0, 1], vAxis: [0, 1, 0] }
       },
       {
-        id: 'rear_brace_upper',
-        name: 'Upper Rear Reinforcement Rail (From Shelf Recess)',
-        role: `${cabW} × ${shelfRecess} mm (Rear Structural Brace)`,
+        id: 'lc_div_bot',
+        name: 'Lower Center Divider',
+        role: `D ${cabD} × H ${Math.round(hy - sideH)} mm`,
         color: SWISS_PALETTE[0],
-        points2D: rectPoly(-hx, s1_y3, xSplit, 0),
-        sharedWith: '100% leftover strip from recessing the Upper Interior Shelves (#07–#08); mounted at top-back of frame as reinforcement!',
-        assembled: {
-          pivot2D: [rBraceU.cx, rBraceU.cy],
-          pos3D: [0, upperTopY - rBraceU.h / 2 - 0.5, rearRailZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'rear_brace_lower',
-        name: 'Lower Rear Reinforcement Rail (From Shelf Recess)',
-        role: `${cabW} × ${shelfRecess} mm (Rear Structural Brace)`,
-        color: SWISS_PALETTE[1],
-        points2D: rectPoly(-hx, s2_y2, xSplit, s2_y3),
-        sharedWith: '100% leftover strip from recessing the Lower Compartment Shelves (#09–#10); mounted at bottom-back of frame above the base shelf!',
-        assembled: {
-          pivot2D: [rBraceL.cx, rBraceL.cy],
-          pos3D: [0, T + rBraceL.h / 2 + 0.5, rearRailZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'plinth_subdeck',
-        name: 'Lower Open Plinth Display Deck (Sheet 02)',
-        role: `${cabW} × ${hy - s2_y3} mm`,
-        color: SWISS_PALETTE[2],
-        points2D: rectPoly(-hx, s2_y3, xSplit, hy),
-        sharedWith: 'Top-left strip of Sheet 02; sits as an intermediate display shelf in the open lower plinth bay.',
-        assembled: {
-          pivot2D: [rSubDeck.cx, rSubDeck.cy],
-          pos3D: [0, T + (cabHNet - doorHNet - T) * 0.45, shelfCenterZ],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'center_divider',
-        name: 'Central Recessed Vertical Partition (Sheet 01)',
-        role: `D ${cabD} × H ${remH1} mm`,
-        color: SWISS_PALETTE[3],
-        points2D: rectPoly(xSplit, -hy + cabH, xRightMid, 0),
-        sharedWith: 'Top-right of Sheet 01; stands vertically in the center between the Left & Right Recessed Shelves.',
-        assembled: {
-          pivot2D: [rDiv.cx, rDiv.cy],
-          pos3D: [0, upperMidY, 0],
-          uAxis: [0, 0, -1],
-          vAxis: [0, 1, 0]
-        }
-      },
-      {
-        id: 'plinth_center_fin',
-        name: 'Lower Plinth Center Support Fin (Sheet 01)',
-        role: `D ${cabD} × H ${remH1} mm`,
-        color: SWISS_PALETTE[4],
-        points2D: rectPoly(xRightMid, -hy + cabH, hx, 0),
-        sharedWith: 'Top-far-right of Sheet 01; supports the center of the lower open plinth bay.',
-        assembled: {
-          pivot2D: [rFin.cx, rFin.cy],
-          pos3D: [0, T + (cabHNet - doorHNet - T) / 2, 0],
-          uAxis: [1, 0, 0],
-          vAxis: [0, 0, -1]
-        }
-      },
-      {
-        id: 'rear_panel_left',
-        name: 'Left Rear Cabinet Back Panel (Sheet 02)',
-        role: `${cabD} × 1220 mm`,
-        color: SWISS_PALETTE[5],
-        points2D: rectPoly(xSplit, 0, xRightMid, hy),
-        sharedWith: 'Right column of Sheet 02; encloses and reinforces the rear left bay of the grand credenza.',
-        assembled: {
-          pivot2D: [rBackL.cx, rBackL.cy],
-          pos3D: [-cabWNet / 4, upperMidY, rearRailZ - T - 0.5],
-          uAxis: [0, 1, 0],
-          vAxis: [1, 0, 0]
-        }
-      },
-      {
-        id: 'rear_panel_right',
-        name: 'Right Rear Cabinet Back Panel (Sheet 02)',
-        role: `${cabD} × 1220 mm`,
-        color: SWISS_PALETTE[6],
-        points2D: rectPoly(xRightMid, 0, hx, hy),
-        sharedWith: 'Far-right column of Sheet 02; encloses and reinforces the rear right bay of the grand credenza.',
-        assembled: {
-          pivot2D: [rBackR.cx, rBackR.cy],
-          pos3D: [cabWNet / 4, upperMidY, rearRailZ - T - 0.5],
-          uAxis: [0, 1, 0],
-          vAxis: [1, 0, 0]
-        }
+        points2D: rectPoly(x3, -hy, x4, -sideH),
+        sharedWith: 'Zero-waste strip from Column 04; braces lower center bay.',
+        assembled: { pivot2D: [rDivB.cx, rDivB.cy], pos3D: [0, T + rDivB.h / 2, -cabDNet / 2 + rDivB.w / 2], uAxis: [0, 0, 1], vAxis: [0, 1, 0] }
       }
-    ];
-
-    const handles = [
-      {
-        id: 'h_cab2_recess',
-        x: xMidLeft,
-        y: s1_y3,
-        label: 'Drag to adjust Interior Shelf Recess & Rear Reinforcement Height (10mm steps)',
-        onDrag: (_, ny) => {
-          const newRecess = Math.abs(ny);
-          state.params.cabinet.shelfRecess = snapToStep(newRecess, 10, 60, 100);
-        }
-      }
-    ];
-
-    return {
-      pieces,
-      handles,
-      summaryDims: {
-        width: Math.round(cabWNet + T * 2),
-        depth: Math.round(cabDNet),
-        height: Math.round(cabHNet),
-        nomWidth: cabW + T * 2,
-        nomDepth: cabD,
-        nomHeight: cabH,
-        primaryHeight: Math.round(cabHNet),
-        ergonomicNote: `2 STD SHEETS 122×244 · 25MM INSET`
-      }
-    };
+    );
   }
+
+  return {
+    pieces,
+    handles: [],
+    summaryDims: {
+      width: Math.round(cabWNet + T * 2),
+      depth: Math.round(cabDNet),
+      height: Math.round(cabHNet),
+      nomWidth: cabW + T * 2,
+      nomDepth: cabD,
+      nomHeight: sideH,
+      primaryHeight: Math.round(cabHNet),
+      ergonomicNote: '1-TIER CREDENZA · ZERO WASTE'
+    }
+  };
+}
+
+// ============================================================================
+// 10 / TV BENCH 30 CM (EXACT MATCH TO UPLOADED RENDERS · ULTRA-MINIMALIST)
+// - Full-length Top & Bottom horizontal boards (L = benchLength, D = benchDepth)
+// - Left & Right vertical end panels (H = benchHeight - 2*T, default 300 mm total)
+// - 2 Longitudinal Vertical Back Stiffeners tucked at Left-Back & Right-Back ends
+// - 0, 1, or 2 optional Center Vertical Dividers (matches both reference photos!)
+// ============================================================================
+function generateTvBenchGeometry() {
+  const T = state.thickness;
+  const p = state.params.tvBench;
+
+  const benchL = clamp(p.benchLength || 2000, 1600, 2440);
+  const benchD = clamp(p.benchDepth || 340, 280, 420);
+  const benchH = clamp(p.benchHeight || 300, 260, 360);
+  const nDividers = clamp(Math.round(p.dividers ?? 1), 0, 2);
+
+  const innerH = Math.max(180, benchH - 2 * T); // Exact clear vertical height between Top & Bottom planks!
+
+  // 100% Zero-Waste Single Board Layout:
+  // Row 1 (y in [-hy .. -hy + benchD]): Bottom Full-Length Plank (benchL × benchD)
+  // Row 2 (y in [-hy + benchD .. -hy + 2*benchD]): Top Full-Length Plank (benchL × benchD)
+  // Row 3 (y in [-hy + 2*benchD .. hy], height = innerH):
+  //   - Left End Panel (benchD × innerH)
+  //   - Right End Panel (benchD × innerH)
+  //   - nDividers Center Vertical Dividers (each benchD × innerH)
+  //   - Remaining length split into 2 Longitudinal Back Stiffener Panels (Left-Back & Right-Back gussets!)
+  const L = benchL;
+  const W = 2 * benchD + innerH;
+  state.sheetL = L;
+  state.sheetW = W;
+
+  const hx = L / 2;
+  const hy = W / 2;
+  const y1 = -hy + benchD;
+  const y2 = y1 + benchD;
+  const y3 = hy;
+
+  const { dInt, dExt } = getActiveKerfOffsets();
+
+  const rBot = getPostKerfRect(-hx, -hy, hx, y1, hx, hy, dInt, dExt);
+  const rTop = getPostKerfRect(-hx, y1, hx, y2, hx, hy, dInt, dExt);
+
+  const totalVerticalEndPanels = 2 + nDividers;
+  const usedXForEnds = totalVerticalEndPanels * benchD;
+  const remXForBackStiffeners = Math.max(240, L - usedXForEnds);
+  const backStiffenerW = remXForBackStiffeners / 2;
+
+  const benchLNet = rTop.w;
+  const benchDNet = rTop.h;
+  const innerHNet = innerH - dInt - dExt;
+  const midY = T + innerHNet / 2;
+  const topPanelY = T + innerHNet + T / 2;
+
+  const pieces = [
+    {
+      id: 'tv_bot',
+      name: 'Bottom Full-Length Plank',
+      role: `${benchL} × ${benchD} mm`,
+      color: SWISS_PALETTE[0],
+      points2D: rectPoly(-hx, -hy, hx, y1),
+      sharedWith: 'Full-length bottom horizontal plank.',
+      assembled: {
+        pivot2D: [rBot.cx, rBot.cy],
+        pos3D: [0, T / 2, 0],
+        uAxis: [1, 0, 0],
+        vAxis: [0, 0, -1]
+      }
+    },
+    {
+      id: 'tv_top',
+      name: 'Top Full-Length Plank',
+      role: `${benchL} × ${benchD} mm`,
+      color: SWISS_PALETTE[1],
+      points2D: rectPoly(-hx, y1, hx, y2),
+      sharedWith: 'Full-length top horizontal plank.',
+      assembled: {
+        pivot2D: [rTop.cx, rTop.cy],
+        pos3D: [0, topPanelY, 0],
+        uAxis: [1, 0, 0],
+        vAxis: [0, 0, -1]
+      }
+    }
+  ];
+
+  let curX = -hx;
+
+  // Left End Vertical Panel
+  const rLeft = getPostKerfRect(curX, y2, curX + benchD, y3, hx, hy, dInt, dExt);
+  pieces.push({
+    id: 'tv_end_left',
+    name: 'Left Vertical End Panel',
+    role: `D ${benchD} × H ${innerH} mm`,
+    color: SWISS_PALETTE[2],
+    points2D: rectPoly(curX, y2, curX + benchD, y3),
+    sharedWith: 'Left outer vertical wall.',
+    assembled: {
+      pivot2D: [rLeft.cx, rLeft.cy],
+      pos3D: [-benchLNet / 2 + T / 2, midY, 0],
+      uAxis: [0, 0, -1],
+      vAxis: [0, 1, 0]
+    }
+  });
+  curX += benchD;
+
+  // Right End Vertical Panel
+  const rRight = getPostKerfRect(curX, y2, curX + benchD, y3, hx, hy, dInt, dExt);
+  pieces.push({
+    id: 'tv_end_right',
+    name: 'Right Vertical End Panel',
+    role: `D ${benchD} × H ${innerH} mm`,
+    color: SWISS_PALETTE[3],
+    points2D: rectPoly(curX, y2, curX + benchD, y3),
+    sharedWith: 'Right outer vertical wall.',
+    assembled: {
+      pivot2D: [rRight.cx, rRight.cy],
+      pos3D: [benchLNet / 2 - T / 2, midY, 0],
+      uAxis: [0, 0, -1],
+      vAxis: [0, 1, 0]
+    }
+  });
+  curX += benchD;
+
+  // Optional Center Vertical Dividers (0, 1, or 2)
+  for (let d = 0; d < nDividers; d++) {
+    const rDiv = getPostKerfRect(curX, y2, curX + benchD, y3, hx, hy, dInt, dExt);
+    const frac = (d + 1) / (nDividers + 1);
+    const divWorldX = -benchLNet / 2 + frac * benchLNet;
+    pieces.push({
+      id: `tv_div_${d + 1}`,
+      name: `Center Vertical Divider 0${d + 1}`,
+      role: `D ${benchD} × H ${innerH} mm`,
+      color: SWISS_PALETTE[(4 + d) % SWISS_PALETTE.length],
+      points2D: rectPoly(curX, y2, curX + benchD, y3),
+      sharedWith: 'Interior vertical divider between top and bottom planks.',
+      assembled: {
+        pivot2D: [rDiv.cx, rDiv.cy],
+        pos3D: [divWorldX, midY, 0],
+        uAxis: [0, 0, -1],
+        vAxis: [0, 1, 0]
+      }
+    });
+    curX += benchD;
+  }
+
+  // 2 Longitudinal Vertical Back Stiffeners tucked along the rear at Left & Right ends (just like the reference renders!)
+  const rBackL = getPostKerfRect(curX, y2, curX + backStiffenerW, y3, hx, hy, dInt, dExt);
+  pieces.push({
+    id: 'tv_back_left',
+    name: 'Left Longitudinal Back Stiffener',
+    role: `W ${Math.round(backStiffenerW)} × H ${innerH} mm`,
+    color: SWISS_PALETTE[6],
+    points2D: rectPoly(curX, y2, curX + backStiffenerW, y3),
+    sharedWith: 'Longitudinal vertical back brace tucked at the left rear corner.',
+    assembled: {
+      pivot2D: [rBackL.cx, rBackL.cy],
+      pos3D: [-benchLNet / 2 + T + rBackL.w / 2 + 0.5, midY, -benchDNet / 2 + T / 2],
+      uAxis: [1, 0, 0],
+      vAxis: [0, 1, 0]
+    }
+  });
+  curX += backStiffenerW;
+
+  const rBackR = getPostKerfRect(curX, y2, hx, y3, hx, hy, dInt, dExt);
+  pieces.push({
+    id: 'tv_back_right',
+    name: 'Right Longitudinal Back Stiffener',
+    role: `W ${Math.round(hx - curX)} × H ${innerH} mm`,
+    color: SWISS_PALETTE[7],
+    points2D: rectPoly(curX, y2, hx, y3),
+    sharedWith: 'Longitudinal vertical back brace tucked at the right rear corner.',
+    assembled: {
+      pivot2D: [rBackR.cx, rBackR.cy],
+      pos3D: [benchLNet / 2 - T - rBackR.w / 2 - 0.5, midY, -benchDNet / 2 + T / 2],
+      uAxis: [1, 0, 0],
+      vAxis: [0, 1, 0]
+    }
+  });
+
+  return {
+    pieces,
+    handles: [],
+    summaryDims: {
+      width: Math.round(benchLNet),
+      depth: Math.round(benchDNet),
+      height: Math.round(innerHNet + 2 * T),
+      nomWidth: benchL,
+      nomDepth: benchD,
+      nomHeight: benchH,
+      primaryHeight: Math.round(innerHNet + 2 * T),
+      ergonomicNote: `TV BENCH ${benchH}MM · ${nDividers} DIVIDER${nDividers === 1 ? '' : 'S'}`
+    }
+  };
 }
 
 // ============================================================================
@@ -3289,16 +3398,22 @@ function getCurrentModelData() {
       return generateChairGeometry();
     case 'plankChair':
       return generatePlankChairGeometry();
-    case 'stool':
-      return generateStoolGeometry();
     case 'concentricTable':
       return generateConcentricTableGeometry();
-    case 'crossLegTable':
-      return generateCrossLegTableGeometry();
+    case 'ovalTable':
+      return generateOvalTableGeometry();
+    case 'coffeeTable':
+      return generateCoffeeTableGeometry();
+    case 'trapezoidTable':
+      return generateTrapezoidTableGeometry();
     case 'shelf':
       return generateShelfGeometry();
     case 'cabinet':
       return generateCabinetGeometry();
+    case 'lowCredenza':
+      return generateLowCredenzaGeometry();
+    case 'tvBench':
+      return generateTvBenchGeometry();
     case 'curvedWall':
       return generateCurvedWallGeometry();
     default:
@@ -4362,9 +4477,15 @@ btnToggleLayerOff.addEventListener('click', () => {
 });
 
 function setArchitecturalCamera() {
-  if (state.typology === 'curvedWall' || state.typology === 'shelf') {
+  if (state.typology === 'trapezoidTable') {
+    camera.position.set(2800, 1850, 2900);
+    controls.target.set(0, 380, 0);
+  } else if (state.typology === 'curvedWall' || state.typology === 'shelf') {
     camera.position.set(1650, 1250, 2000);
     controls.target.set(0, 720, 0);
+  } else if (state.typology === 'tvBench') {
+    camera.position.set(1650, 820, 1550);
+    controls.target.set(0, 160, 0);
   } else {
     camera.position.set(1450, 1050, 1650);
     controls.target.set(0, 320, 0);
@@ -5063,63 +5184,91 @@ function buildArchitecturalPlansAndSectionsHtml(pieces, summaryDims, cfg, T, K, 
 }
 
 function buildShopDrawing2DSvg(pieces, L, W, cnc) {
-  const pad = 160;
+  const pad = Math.max(190, Math.round(Math.max(L, W) * 0.085));
   const vbX = -L / 2 - pad;
   const vbY = -W / 2 - pad;
   const vbW = L + pad * 2;
   const vbH = W + pad * 2;
+  const fontScale = clamp(Math.max(L, W) / 2440, 0.65, 1.45);
+  const cotaFont = Math.round(30 * fontScale);
+  const badgeFont = Math.round(22 * fontScale);
+  const dimFont = Math.round(16 * fontScale);
 
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="100%" height="290" style="background:#FAF8F3;border:1px solid #D8D3C8;">`;
+  // Full-width large cutting plan SVG (560px tall!) with ALL part dimensions and outer cotas
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="100%" height="560" style="background:#FAF8F3;border:1.5px solid #141414;">`;
 
-  // Top & Left Overall Dimension Cotas
+  // Top & Left Overall Board Dimension Cotas (L mm & W mm)
   s += `
-    <g fill="#141414" font-family="JetBrains Mono" font-size="24" font-weight="700" text-anchor="middle">
-      <line x1="${-L / 2}" y1="${-W / 2 - 20}" x2="${-L / 2}" y2="${-W / 2 - 75}" stroke="#141414" stroke-width="3" />
-      <line x1="${L / 2}" y1="${-W / 2 - 20}" x2="${L / 2}" y2="${-W / 2 - 75}" stroke="#141414" stroke-width="3" />
-      <line x1="${-L / 2}" y1="${-W / 2 - 50}" x2="${L / 2}" y2="${-W / 2 - 50}" stroke="#141414" stroke-width="3.5" />
-      <rect x="-180" y="${-W / 2 - 76}" width="360" height="44" fill="#FAF8F3" />
-      <text x="0" y="${-W / 2 - 44}">${L} MM</text>
+    <g fill="#141414" font-family="JetBrains Mono" font-size="${cotaFont}" font-weight="700" text-anchor="middle">
+      <line x1="${-L / 2}" y1="${-W / 2 - 22}" x2="${-L / 2}" y2="${-W / 2 - 96}" stroke="#141414" stroke-width="3.5" />
+      <line x1="${L / 2}" y1="${-W / 2 - 22}" x2="${L / 2}" y2="${-W / 2 - 96}" stroke="#141414" stroke-width="3.5" />
+      <line x1="${-L / 2}" y1="${-W / 2 - 64}" x2="${L / 2}" y2="${-W / 2 - 64}" stroke="#141414" stroke-width="4" />
+      <rect x="${-190 * fontScale}" y="${-W / 2 - 92}" width="${380 * fontScale}" height="${50 * fontScale}" fill="#FAF8F3" />
+      <text x="0" y="${-W / 2 - 56}">${L} MM</text>
 
-      <line x1="${-L / 2 - 20}" y1="${-W / 2}" x2="${-L / 2 - 75}" y2="${-W / 2}" stroke="#141414" stroke-width="3" />
-      <line x1="${-L / 2 - 20}" y1="${W / 2}" x2="${-L / 2 - 75}" y2="${W / 2}" stroke="#141414" stroke-width="3" />
-      <line x1="${-L / 2 - 50}" y1="${-W / 2}" x2="${-L / 2 - 50}" y2="${W / 2}" stroke="#141414" stroke-width="3.5" />
-      <g transform="translate(${-L / 2 - 60}, 0) rotate(-90)">
-        <rect x="-150" y="-26" width="300" height="40" fill="#FAF8F3" />
-        <text x="0" y="4">${W} MM</text>
+      <line x1="${-L / 2 - 22}" y1="${-W / 2}" x2="${-L / 2 - 96}" y2="${-W / 2}" stroke="#141414" stroke-width="3.5" />
+      <line x1="${-L / 2 - 22}" y1="${W / 2}" x2="${-L / 2 - 96}" y2="${W / 2}" stroke="#141414" stroke-width="3.5" />
+      <line x1="${-L / 2 - 64}" y1="${-W / 2}" x2="${-L / 2 - 64}" y2="${W / 2}" stroke="#141414" stroke-width="4" />
+      <g transform="translate(${-L / 2 - 74}, 0) rotate(-90)">
+        <rect x="${-160 * fontScale}" y="${-28 * fontScale}" width="${320 * fontScale}" height="${44 * fontScale}" fill="#FAF8F3" />
+        <text x="0" y="6">${W} MM</text>
       </g>
     </g>
   `;
 
   // Stock Sheet outline
-  s += `<rect x="${-L / 2}" y="${-W / 2}" width="${L}" height="${W}" fill="#FFFFFF" stroke="#141414" stroke-width="5" />`;
+  s += `<rect x="${-L / 2}" y="${-W / 2}" width="${L}" height="${W}" fill="#FFFFFF" stroke="#141414" stroke-width="6" />`;
 
-  // Offset Piece Polygons (Clean #01, #02 badge only)
+  // Offset Piece Polygons with FULL DIMENSIONS on every single piece!
   pieces.forEach((p, idx) => {
     const pts = p.offsetPoints2D || p.points2D;
     const holes = p.offsetHoles2D || p.holes2D;
     const d = pointsToSvgPath(pts, holes);
-    const cx = p.points2D.reduce((acc, pt) => acc + pt[0], 0) / p.points2D.length;
-    const cy = -p.points2D.reduce((acc, pt) => acc + pt[1], 0) / p.points2D.length;
+    const xs = pts.map((pt) => pt[0]);
+    const ys = pts.map((pt) => -pt[1]);
+    const pMinX = Math.min(...xs);
+    const pMaxX = Math.max(...xs);
+    const pMinY = Math.min(...ys);
+    const pMaxY = Math.max(...ys);
+    const cx = (pMinX + pMaxX) / 2;
+    const cy = (pMinY + pMaxY) / 2;
+    const boxSpanX = pMaxX - pMinX;
+    const boxSpanY = pMaxY - pMinY;
+    const [offW, offH] = p.offsetBox || p.nominalBox || [boxSpanX, boxSpanY];
     const numStr = String(idx + 1).padStart(2, '0');
 
-    s += `<path d="${d}" fill="${p.color}" fill-opacity="0.18" stroke="#1E6B45" stroke-width="2.5" stroke-dasharray="10,5" fill-rule="evenodd" />`;
-    s += `<rect x="${(cx - 34).toFixed(1)}" y="${(cy - 20).toFixed(1)}" width="68" height="40" fill="#FFFFFF" stroke="#141414" stroke-width="2" />`;
-    s += `<text x="${cx.toFixed(1)}" y="${(cy + 6).toFixed(1)}" font-family="JetBrains Mono" font-weight="700" font-size="19" text-anchor="middle" fill="#141414">#${numStr}</text>`;
+    s += `<path d="${d}" fill="${p.color}" fill-opacity="0.20" stroke="#1E6B45" stroke-width="2.5" stroke-dasharray="10,5" fill-rule="evenodd" />`;
+
+    // Internal edge dimension guides inside larger parts
+    if (boxSpanX > 150 && boxSpanY > 110) {
+      s += `<line x1="${(pMinX + 12).toFixed(1)}" y1="${(pMaxY - 14).toFixed(1)}" x2="${(pMaxX - 12).toFixed(1)}" y2="${(pMaxY - 14).toFixed(1)}" stroke="#555" stroke-width="1.5" stroke-dasharray="4,4" />`;
+      s += `<line x1="${(pMinX + 14).toFixed(1)}" y1="${(pMinY + 12).toFixed(1)}" x2="${(pMinX + 14).toFixed(1)}" y2="${(pMaxY - 12).toFixed(1)}" stroke="#555" stroke-width="1.5" stroke-dasharray="4,4" />`;
+    }
+
+    const isCompact = boxSpanX < 180 || boxSpanY < 85;
+    const bW = isCompact ? Math.max(76, 86 * fontScale) : Math.max(145, 165 * fontScale);
+    const bH = isCompact ? Math.max(42, 46 * fontScale) : Math.max(54, 60 * fontScale);
+    const fNum = isCompact ? Math.round(badgeFont * 0.78) : badgeFont;
+    const fDim = isCompact ? Math.round(dimFont * 0.78) : dimFont;
+
+    s += `<rect x="${(cx - bW / 2).toFixed(1)}" y="${(cy - bH / 2).toFixed(1)}" width="${bW.toFixed(1)}" height="${bH.toFixed(1)}" fill="rgba(255,255,255,0.94)" stroke="#141414" stroke-width="2.2" />`;
+    s += `<text x="${cx.toFixed(1)}" y="${(cy - bH * 0.10).toFixed(1)}" font-family="JetBrains Mono" font-weight="700" font-size="${fNum}" text-anchor="middle" fill="#141414">#${numStr}</text>`;
+    s += `<text x="${cx.toFixed(1)}" y="${(cy + bH * 0.30).toFixed(1)}" font-family="JetBrains Mono" font-weight="700" font-size="${fDim}" text-anchor="middle" fill="#C83228">${Math.round(offW)}×${Math.round(offH)}</text>`;
   });
 
   // Layer 03: Exterior Perimeter Cut Lines
   cnc.exteriorPolylines.forEach((chain) => {
-    s += `<path d="${openPolylineToSvgPath(chain)}" fill="none" stroke="#1B4D89" stroke-width="5" />`;
+    s += `<path d="${openPolylineToSvgPath(chain)}" fill="none" stroke="#1B4D89" stroke-width="5.5" />`;
   });
 
   // Layer 01: Shared Interior Single-Pass Cut Lines
   cnc.interiorSharedPolylines.forEach((chain) => {
-    s += `<path d="${openPolylineToSvgPath(chain)}" fill="none" stroke="#C83228" stroke-width="4" />`;
+    s += `<path d="${openPolylineToSvgPath(chain)}" fill="none" stroke="#C83228" stroke-width="4.5" />`;
   });
 
   // Layer 02: Interior Holes
   cnc.interiorHoleLoops.forEach(({ pts }) => {
-    s += `<path d="${pointsToSvgPath(pts, null)}" fill="none" stroke="#008844" stroke-width="4" stroke-dasharray="8,4" />`;
+    s += `<path d="${pointsToSvgPath(pts, null)}" fill="none" stroke="#008844" stroke-width="4.5" stroke-dasharray="8,4" />`;
   });
 
   s += `</svg>`;
@@ -5215,29 +5364,28 @@ function buildShopDrawingBlueprint(cachedSnapshot3D = null) {
       </div>
     </div>
 
-    <div class="shop-grid-views">
-      <div class="shop-view-box">
-        <div class="shop-view-title">
-          <span>01 // ${tStr('boardPlan')}</span>
-          <span>${L} × ${W} MM</span>
-        </div>
-        <div class="shop-view-body">
-          ${svg2DPlan}
-        </div>
+    <!-- FULL-WIDTH LARGE 2D CUTTING PLAN WITH ALL DIMENSIONS -->
+    <div class="shop-view-box" style="margin-bottom:16px;">
+      <div class="shop-view-title">
+        <span>01 // ${tStr('boardPlan')} — ALL PART DIMENSIONS (MM)</span>
+        <span>${L} × ${W} × ${T} MM (${pieces.length} PARTS)</span>
       </div>
+      <div class="shop-view-body" style="padding:10px;">
+        ${svg2DPlan}
+      </div>
+    </div>
 
-      <div class="shop-view-box">
-        <div class="shop-view-title">
-          <span>${tStr('iso3D')}</span>
-          <span>${summaryDims.width} × ${summaryDims.depth} × ${summaryDims.height} MM</span>
-        </div>
-        <div class="shop-view-body">
-          ${
-            snapshotAssembled3D
-              ? `<img src="${snapshotAssembled3D}" alt="3D View" class="shop-3d-snapshot" style="max-height:275px;" />`
-              : ''
-          }
-        </div>
+    <div class="shop-view-box" style="margin-bottom:16px;">
+      <div class="shop-view-title">
+        <span>01.B // ${tStr('iso3D')}</span>
+        <span>${summaryDims.width} × ${summaryDims.depth} × ${summaryDims.height} MM</span>
+      </div>
+      <div class="shop-view-body" style="padding:10px;">
+        ${
+          snapshotAssembled3D
+            ? `<img src="${snapshotAssembled3D}" alt="3D View" class="shop-3d-snapshot" style="max-height:300px;" />`
+            : ''
+        }
       </div>
     </div>
 
