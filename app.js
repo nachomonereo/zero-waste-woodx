@@ -83,8 +83,7 @@ const state = {
     // 04 / OVAL TABLE (Zero-Waste Oval Tabletop + 4 Sculptural Corner Pedestal Legs)
     ovalTable: {
       tableLength: 2200,
-      tableWidth: 1100,
-      tableHeight: 740
+      tableWidth: 1220
     },
 
     // 05 / COFFEE TABLE (Compact Low Table + Under-Shelf + 2 Interlocking Leg Frames)
@@ -95,11 +94,11 @@ const state = {
       cornerRadius: 24
     },
 
-    // 06 / XL TRAPEZOID TABLE (Multi-Board 2.4m to 4.8m Parametric Trapezoid Table)
+    // 06 / XL TRAPEZOID TABLE (2x2 Multi-Board Trapezoid Table up to 4.2m x 2.4m)
     trapezoidTable: {
       tableLength: 4000,
-      wideEndWidth: 1220,
-      narrowEndWidth: 760,
+      wideEndWidth: 1800,
+      narrowEndWidth: 1100,
       tableHeight: 740
     },
 
@@ -235,7 +234,7 @@ const I18N = {
       chairCount: 'Chairs',
       tableLength: 'Length',
       tableWidth: 'Width',
-      boardWidth: 'Board Width',
+      boardWidth: 'Width',
       tableHeight: 'Height',
       legStripWidth: 'Leg Width',
       taperInset: 'Taper',
@@ -346,7 +345,7 @@ const I18N = {
       chairCount: 'Nº Sillas',
       tableLength: 'Largo',
       tableWidth: 'Ancho',
-      boardWidth: 'Ancho Tablero',
+      boardWidth: 'Ancho',
       tableHeight: 'Altura',
       legStripWidth: 'Ancho Pata',
       taperInset: 'Estrechamiento',
@@ -457,7 +456,7 @@ const I18N = {
       chairCount: 'Aantal Stoelen',
       tableLength: 'Lengte',
       tableWidth: 'Breedte',
-      boardWidth: 'Plaat Breedte',
+      boardWidth: 'Breedte',
       tableHeight: 'Hoogte',
       legStripWidth: 'Poot Breedte',
       taperInset: 'Verjonging',
@@ -540,8 +539,7 @@ const TYPOLOGY_CONFIG = {
     hint: '',
     sliders: [
       { key: 'tableLength', label: 'Length', min: 1600, max: 2440, step: 60, unit: ' mm' },
-      { key: 'tableWidth', label: 'Width', min: 920, max: 1220, step: 60, unit: ' mm' },
-      { key: 'tableHeight', label: 'Height', min: 680, max: 780, step: 20, unit: ' mm' }
+      { key: 'tableWidth', label: 'Width', min: 1000, max: 1480, step: 40, unit: ' mm' }
     ]
   },
   coffeeTable: {
@@ -562,9 +560,9 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'LENGTH',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 2400, max: 4800, step: 200, unit: ' mm' },
-      { key: 'wideEndWidth', label: 'Wide End', min: 1000, max: 1400, step: 40, unit: ' mm' },
-      { key: 'narrowEndWidth', label: 'Narrow End', min: 600, max: 1000, step: 40, unit: ' mm' },
+      { key: 'tableLength', label: 'Length', min: 2400, max: 4200, step: 200, unit: ' mm' },
+      { key: 'wideEndWidth', label: 'Wide End', min: 1200, max: 2400, step: 100, unit: ' mm' },
+      { key: 'narrowEndWidth', label: 'Narrow End', min: 800, max: 1800, step: 100, unit: ' mm' },
       { key: 'tableHeight', label: 'Height', min: 700, max: 780, step: 20, unit: ' mm' }
     ]
   },
@@ -1643,58 +1641,70 @@ function generatePlankChairGeometry() {
 }
 
 // ============================================================================
-// 04 / OVAL TABLE (100% ZERO-WASTE OVAL TABLETOP + 4 CURVED CORNER PEDESTAL LEGS)
+// 04 / OVAL / ELLIPTICAL TABLE (EXACT MATCH TO UPLOADED RENDER: ZERO-WASTE X-ARCH BASE!)
+// - Central Elliptical Tabletop inset by a clean foot-pad margin (pad = 75 mm)
+// - 4 Curved Spandrel Corner Legs stand RIGHT-SIDE-UP with:
+//   * Long straight edge FLAT UNDER THE TABLETOP (Y = hyNet)
+//   * Concave elliptical arch curving DOWN from center-top to the outer floor foot (Y = 0)
+//   * Crossing in a symmetrical X-base beneath the ellipse!
 // ============================================================================
 function generateOvalTableGeometry() {
   const T = state.thickness;
   const p = state.params.ovalTable;
 
-  const L = p.tableLength;   // 1600 .. 2440 mm
-  const W = p.tableWidth;    // 920 .. 1220 mm
-  const H = p.tableHeight;   // 680 .. 780 mm
+  const L = clamp(p.tableLength || 2200, 1600, 2440);
+  const W = clamp(p.tableWidth || 1220, 1000, 1480);
 
   state.sheetL = L;
   state.sheetW = W;
 
   const hx = L / 2;
   const hy = W / 2;
+  const footPad = 75; // Flat foot-pad width on the floor (and top center neck width under tabletop)
+  const rx = hx - footPad;
+  const ry = hy - footPad;
 
   const sampleEllipse = (a0, a1, steps = 22) => {
     const pts = [];
     for (let i = 0; i <= steps; i++) {
       const a = a0 + (a1 - a0) * (i / steps);
-      pts.push([hx * Math.cos(a), hy * Math.sin(a)]);
+      pts.push([rx * Math.cos(a), ry * Math.sin(a)]);
     }
     return pts;
   };
 
-  // #01 Central Oval Tabletop (touches all 4 midpoints of the board -> 0% waste!)
+  // #01 Central Elliptical Tabletop
   const ovalPts = sampleEllipse(0, Math.PI * 2, 72);
   ovalPts.pop();
 
-  // #02..#05 Four Curved Corner Spandrel Pedestal Legs (100% residual corners around the oval!)
-  const legTR = [[hx, 0], [hx, hy], [0, hy], ...sampleEllipse(Math.PI / 2, 0, 20)];
-  const legTL = [[0, hy], [-hx, hy], [-hx, 0], ...sampleEllipse(Math.PI, Math.PI / 2, 20)];
-  const legBL = [[-hx, 0], [-hx, -hy], [0, -hy], ...sampleEllipse((3 * Math.PI) / 2, Math.PI, 20)];
-  const legBR = [[0, -hy], [hx, -hy], [hx, 0], ...sampleEllipse(Math.PI * 2, (3 * Math.PI) / 2, 20)];
+  // #02..#05 Four Identical Curved Spandrel Legs (100% Zero-Waste around the ellipse!)
+  // Each leg has:
+  // - Flat foot pad along y = 0 (from rx to hx) -> rests on Floor Y = 0!
+  // - Long straight top edge along y = ±hy (from 0 to ±hx) -> attaches flat under the Tabletop!
+  // - Concave elliptical arch connecting the center-top to the outer floor foot!
+  const legTR = [[rx, 0], [hx, 0], [hx, hy], [0, hy], [0, ry], ...sampleEllipse(Math.PI / 2, 0, 22)];
+  const legTL = [[0, ry], [0, hy], [-hx, hy], [-hx, 0], [-rx, 0], ...sampleEllipse(Math.PI, Math.PI / 2, 22)];
+  const legBL = [[-rx, 0], [-hx, 0], [-hx, -hy], [0, -hy], [0, -ry], ...sampleEllipse((3 * Math.PI) / 2, Math.PI, 22)];
+  const legBR = [[0, -ry], [0, -hy], [hx, -hy], [hx, 0], [rx, 0], ...sampleEllipse(Math.PI * 2, (3 * Math.PI) / 2, 22)];
 
   const { dInt, dExt } = getActiveKerfOffsets();
-  const hxNet = hx - dExt;
   const hyNet = hy - dExt;
-  // Each spandrel leg stands vertically on its hy side (or scaled cleanly to H):
-  // In 3D, each curved corner spandrel stands vertically under the oval tabletop as a 4-wing sculptural pedestal!
-  const legHActual = Math.min(H, hyNet);
-  const pedestalOffsetX = Math.round(hxNet * 0.32);
-  const pedestalOffsetZ = Math.round(hyNet * 0.22);
+  const legHActual = hyNet;
+
+  // X-base diagonal angle so the 4 curved legs cross at the center under the oval tabletop:
+  const diagAngle = Math.atan2(ry * 0.56, rx * 0.88);
+  const cA = Math.cos(diagAngle);
+  const sA = Math.sin(diagAngle);
+  const spineGap = T / 2 + 0.5;
 
   const pieces = [
     {
       id: 'oval_top',
-      name: 'Oval Tabletop',
-      role: `${L} × ${W} mm`,
+      name: 'Elliptical Tabletop',
+      role: `${rx * 2} × ${ry * 2} mm`,
       color: SWISS_PALETTE[0],
       points2D: ovalPts,
-      sharedWith: 'Shares 100% of its oval perimeter cut with the 4 curved corner pedestal legs.',
+      sharedWith: 'Shares 100% of its elliptical perimeter cut with the 4 curved X-arch legs.',
       assembled: {
         pivot2D: [0, 0],
         pos3D: [0, legHActual + T / 2 + 0.5, 0],
@@ -1704,58 +1714,58 @@ function generateOvalTableGeometry() {
     },
     {
       id: 'oval_leg_tr',
-      name: 'Curved Pedestal Wing 01 (+X/-Z)',
-      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      name: 'Curved X-Arch Leg 01 (+X/-Z)',
+      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[1],
       points2D: legTR,
-      sharedWith: 'Extracted from Top-Right corner around the oval tabletop.',
+      sharedWith: 'Top-Right spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
       assembled: {
-        pivot2D: [hxNet, hyNet],
-        pos3D: [pedestalOffsetX, legHActual, -pedestalOffsetZ],
-        uAxis: [0, -1, 0],
-        vAxis: [1, 0, 0]
+        pivot2D: [0, dInt],
+        pos3D: [spineGap * cA, 0, -spineGap * sA],
+        uAxis: [cA, 0, -sA],
+        vAxis: [0, 1, 0]
       }
     },
     {
       id: 'oval_leg_tl',
-      name: 'Curved Pedestal Wing 02 (-X/-Z)',
-      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      name: 'Curved X-Arch Leg 02 (-X/-Z)',
+      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[2],
       points2D: legTL,
-      sharedWith: 'Extracted from Top-Left corner around the oval tabletop.',
+      sharedWith: 'Top-Left spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
       assembled: {
-        pivot2D: [-hxNet, hyNet],
-        pos3D: [-pedestalOffsetX, legHActual, -pedestalOffsetZ],
-        uAxis: [0, 1, 0],
-        vAxis: [1, 0, 0]
+        pivot2D: [0, dInt],
+        pos3D: [-spineGap * cA, 0, -spineGap * sA],
+        uAxis: [cA, 0, sA],
+        vAxis: [0, 1, 0]
       }
     },
     {
       id: 'oval_leg_bl',
-      name: 'Curved Pedestal Wing 03 (-X/+Z)',
-      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      name: 'Curved X-Arch Leg 03 (-X/+Z)',
+      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[3],
       points2D: legBL,
-      sharedWith: 'Extracted from Bottom-Left corner around the oval tabletop.',
+      sharedWith: 'Bottom-Left spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
       assembled: {
-        pivot2D: [-hxNet, -hyNet],
-        pos3D: [-pedestalOffsetX, legHActual, pedestalOffsetZ],
-        uAxis: [0, 1, 0],
-        vAxis: [-1, 0, 0]
+        pivot2D: [0, -dInt],
+        pos3D: [-spineGap * cA, 0, spineGap * sA],
+        uAxis: [cA, 0, -sA],
+        vAxis: [0, -1, 0]
       }
     },
     {
       id: 'oval_leg_br',
-      name: 'Curved Pedestal Wing 04 (+X/+Z)',
-      role: `${Math.round(hx)} × ${Math.round(hy)} mm`,
+      name: 'Curved X-Arch Leg 04 (+X/+Z)',
+      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[4],
       points2D: legBR,
-      sharedWith: 'Extracted from Bottom-Right corner around the oval tabletop.',
+      sharedWith: 'Bottom-Right spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
       assembled: {
-        pivot2D: [hxNet, -hyNet],
-        pos3D: [pedestalOffsetX, legHActual, pedestalOffsetZ],
-        uAxis: [0, -1, 0],
-        vAxis: [-1, 0, 0]
+        pivot2D: [0, -dInt],
+        pos3D: [spineGap * cA, 0, spineGap * sA],
+        uAxis: [cA, 0, sA],
+        vAxis: [0, -1, 0]
       }
     }
   ];
@@ -1764,14 +1774,14 @@ function generateOvalTableGeometry() {
     pieces,
     handles: [],
     summaryDims: {
-      width: Math.round(L - 2 * dExt),
-      depth: Math.round(W - 2 * dExt),
+      width: Math.round(rx * 2 - 2 * dInt),
+      depth: Math.round(ry * 2 - 2 * dInt),
       height: Math.round(legHActual + T),
-      nomWidth: L,
-      nomDepth: W,
-      nomHeight: Math.round(Math.min(H, hy) + T),
+      nomWidth: rx * 2,
+      nomDepth: ry * 2,
+      nomHeight: Math.round(hy + T),
       primaryHeight: Math.round(legHActual + T),
-      ergonomicNote: '5 PARTS · ZERO-WASTE OVAL'
+      ergonomicNote: '5 PARTS · ELLIPTICAL X-ARCH'
     }
   };
 }
@@ -2188,156 +2198,188 @@ function generateConcentricTableGeometry() {
 }
 
 // ============================================================================
-// 06 / XL TRAPEZOID TABLE (MULTI-BOARD 2.4M TO 4.8M PARAMETRIC TRAPEZOID TABLE)
-// - Composed of 2 or 3 standard boards stacked vertically on the cutting layout
-// - Trapezoidal tabletop segments share angled cuts with tapered A-frame legs!
+// 06 / XL TRAPEZOID TABLE (EXACT 2×2 QUADRANT DESIGN · UP TO 4.2M × 2.4M!)
+// - Matches uploaded reference plan: symmetrical trapezoid split into 2×2 quadrants
+//   (central longitudinal seam Z=0 + central transverse seam X=0)
+// - Each quadrant fits within 1 standard board (<= 2100 × 1200 mm) -> Max 4.2m × 2.4m!
+// - Angled trapezoid offcuts become longitudinal anti-sag beams + 3 trestle legs!
 // ============================================================================
 function generateTrapezoidTableGeometry() {
   const T = state.thickness;
   const p = state.params.trapezoidTable;
 
-  const totalL = p.tableLength;         // 2400 .. 4800 mm (default 4000 mm = 4 meters!)
-  const wWide = p.wideEndWidth;         // 1000 .. 1400 mm (default 1220 mm)
-  const wNarrow = clamp(p.narrowEndWidth, 560, wWide - 80); // 600 .. 1000 mm
-  const tableH = p.tableHeight;         // 700 .. 780 mm
+  const totalL = clamp(p.tableLength || 4000, 2400, 4200);          // Up to 4.2m (2 × 2100 mm boards!)
+  const wWide = clamp(p.wideEndWidth || 1800, 1200, 2400);          // Up to 2.4m (2 × 1200 mm boards!)
+  const wNarrow = clamp(p.narrowEndWidth || 1100, 800, wWide - 100);
+  const tableH = clamp(p.tableHeight || 740, 700, 780);
 
-  // Split total length into N modular boards (each board <= 2440 mm -> 2 boards for up to 4800mm!)
-  const nTopBoards = totalL > 2440 ? 2 : 1;
-  const segL = Math.round(totalL / nTopBoards); // e.g., 2000 mm per board for 4000 mm table
-  const wMid = Math.round((wWide + wNarrow) / 2);
+  const halfL = Math.round(totalL / 2);       // Length of each quadrant board (<= 2100 mm)
+  const halfWide = Math.round(wWide / 2);     // Max width of each quadrant board (<= 1200 mm)
+  const halfMid = Math.round((wWide + wNarrow) / 4);
+  const halfNarrow = Math.round(wNarrow / 2);
 
-  // Total 2D layout stacks (nTopBoards + 1) boards:
-  // - Top boards (each segL × wWide) hold the Trapezoid Tabletop Segment + 2 Tapered Longitudinal Apron Beams!
-  // - Bottom Leg Board (segL × tableH) holds the 3 Tapered Trestle Leg Panels (Wide, Mid, Narrow) + Center Spine!
-  const L = segL;
-  const W = nTopBoards * wWide + tableH;
+  // 2D Multi-Board Layout (Total L = totalL? No, stack 2 pairs of quadrants + Leg Board so L <= 2100mm per board!):
+  // - Board 1 & 2 (Top Left & Bottom Left Quadrants): each halfL × halfWide
+  // - Board 3 & 4 (Top Right & Bottom Right Quadrants): each halfL × halfWide
+  // - We nest Left-Top + Right-Bottom on Strip 1, Left-Bot + Right-Top on Strip 2, plus Leg Board at bottom!
+  // Layout width = 2 * halfWide + tableH (2 stacked tabletop rows + 1 leg row), length = totalL (2 columns: Left & Right)!
+  const L = totalL;
+  const W = wWide + tableH;
   state.sheetL = L;
   state.sheetW = W;
 
   const hx = L / 2;
   const hy = W / 2;
+  const yLegTop = -hy + tableH;      // Seam between Leg Board and Tabletop Quadrants
+  const yCenterSeam = yLegTop + halfWide; // Central longitudinal seam between Back (-Z) & Front (+Z) halves!
 
   const { dInt, dExt } = getActiveKerfOffsets();
   const legHNet = tableH - dExt - dInt;
 
   const pieces = [];
 
-  // 1. Trapezoid Tabletop Segments (1 or 2 boards) + Tapered Under-Table Beams from the trapezoid offcuts!
-  for (let s = 0; s < nTopBoards; s++) {
-    const y0 = -hy + tableH + s * wWide;
-    const y1 = y0 + wWide;
-    const yMid = (y0 + y1) / 2;
+  // 1. FOUR 2×2 TRAPEZOID TABLETOP QUADRANTS (exact match to uploaded 2×2 trapezoid plan!)
+  // Q1: Front-Left (Wide -> Mid, y in [yCenterSeam .. yCenterSeam + halfWide])
+  const q1Poly = [
+    [-hx, yCenterSeam],
+    [0, yCenterSeam],
+    [0, yCenterSeam + halfMid],
+    [-hx, yCenterSeam + halfWide]
+  ];
+  // Q2: Back-Left (Wide -> Mid, y in [yLegTop .. yCenterSeam])
+  const q2Poly = [
+    [-hx, yCenterSeam - halfWide],
+    [0, yCenterSeam - halfMid],
+    [0, yCenterSeam],
+    [-hx, yCenterSeam]
+  ];
+  // Q3: Front-Right (Mid -> Narrow, y in [yCenterSeam .. yCenterSeam + halfMid])
+  const q3Poly = [
+    [0, yCenterSeam],
+    [hx, yCenterSeam],
+    [hx, yCenterSeam + halfNarrow],
+    [0, yCenterSeam + halfMid]
+  ];
+  // Q4: Back-Right (Mid -> Narrow, y in [yCenterSeam - halfMid .. yCenterSeam])
+  const q4Poly = [
+    [0, yCenterSeam - halfMid],
+    [hx, yCenterSeam - halfNarrow],
+    [hx, yCenterSeam],
+    [0, yCenterSeam]
+  ];
 
-    const segWLeft = s === 0 ? wWide : wMid;
-    const segWRight = s === nTopBoards - 1 ? wNarrow : wMid;
-    const hLeft = segWLeft / 2;
-    const hRight = segWRight / 2;
-
-    // Tabletop segment polygon (trapezoid centered on yMid):
-    const topPoly = [
-      [-hx, yMid - hLeft],
-      [hx, yMid - hRight],
-      [hx, yMid + hRight],
-      [-hx, yMid + hLeft]
-    ];
-
-    const segCenterX = -totalL / 2 + segL * (s + 0.5);
-
-    pieces.push({
-      id: `trap_top_${s + 1}`,
-      name: `Trapezoid Tabletop Segment 0${s + 1} (Board ${s + 1})`,
-      role: `${segL} × ${segWLeft}/${segWRight} mm`,
-      color: SWISS_PALETTE[s % SWISS_PALETTE.length],
-      points2D: topPoly,
-      sharedWith: `Board 0${s + 1}: shares its angled trapezoid edges with Under-Table Structural Beams.`,
-      assembled: {
-        pivot2D: [0, yMid],
-        pos3D: [segCenterX, legHNet + T / 2 + 0.5, 0],
-        uAxis: [1, 0, 0],
-        vAxis: [0, 0, -1]
-      }
-    });
-
-    // Top & Bottom triangular/trapezoidal offcuts become Structural Longitudinal Apron Beams under the table!
-    if (wWide - segWRight > 20) {
-      const beamTopPoly = [
-        [-hx, yMid + hLeft],
-        [hx, yMid + hRight],
-        [hx, y1],
-        [-hx, y1]
-      ].filter((pt, idx, arr) => idx === 0 || Math.hypot(pt[0] - arr[idx - 1][0], pt[1] - arr[idx - 1][1]) > 1);
-
-      const beamBotPoly = [
-        [-hx, y0],
-        [hx, y0],
-        [hx, yMid - hRight],
-        [-hx, yMid - hLeft]
-      ].filter((pt, idx, arr) => idx === 0 || Math.hypot(pt[0] - arr[idx - 1][0], pt[1] - arr[idx - 1][1]) > 1);
-
-      const beamZ = Math.round(Math.min(hLeft, hRight) * 0.55);
-
-      if (beamTopPoly.length >= 3) {
-        pieces.push({
-          id: `trap_beam_top_${s + 1}`,
-          name: `Longitudinal Apron Beam ${s + 1}A (Board ${s + 1})`,
-          role: `L ${segL} mm (Trapezoid Offcut)`,
-          color: SWISS_PALETTE[(s + 4) % SWISS_PALETTE.length],
-          points2D: beamTopPoly,
-          sharedWith: 'Zero-waste angled offcut from tabletop; mounted vertically underneath as anti-sag beam.',
-          assembled: {
-            pivot2D: [0, y1 - dInt],
-            pos3D: [segCenterX, legHNet, -beamZ],
-            uAxis: [1, 0, 0],
-            vAxis: [0, 1, 0]
-          }
-        });
-      }
-      if (beamBotPoly.length >= 3) {
-        pieces.push({
-          id: `trap_beam_bot_${s + 1}`,
-          name: `Longitudinal Apron Beam ${s + 1}B (Board ${s + 1})`,
-          role: `L ${segL} mm (Trapezoid Offcut)`,
-          color: SWISS_PALETTE[(s + 5) % SWISS_PALETTE.length],
-          points2D: beamBotPoly,
-          sharedWith: 'Zero-waste angled offcut from tabletop; mounted vertically underneath as anti-sag beam.',
-          assembled: {
-            pivot2D: [0, y0 + dInt],
-            pos3D: [segCenterX, legHNet, beamZ],
-            uAxis: [1, 0, 0],
-            vAxis: [0, -1, 0]
-          }
-        });
-      }
+  const topY3D = legHNet + T / 2 + 0.5;
+  pieces.push(
+    {
+      id: 'trap_q1_fl',
+      name: 'Trapezoid Quadrant 01 (Wide Front-Left)',
+      role: `${halfL} × ${halfWide}/${halfMid} mm`,
+      color: SWISS_PALETTE[0],
+      points2D: q1Poly,
+      sharedWith: 'Board 01: shares longitudinal center seam with Q2 and transverse seam with Q3.',
+      assembled: { pivot2D: [0, yCenterSeam], pos3D: [0, topY3D, 0], uAxis: [1, 0, 0], vAxis: [0, 0, -1] }
+    },
+    {
+      id: 'trap_q2_bl',
+      name: 'Trapezoid Quadrant 02 (Wide Back-Left)',
+      role: `${halfL} × ${halfWide}/${halfMid} mm`,
+      color: SWISS_PALETTE[1],
+      points2D: q2Poly,
+      sharedWith: 'Board 02: shares longitudinal center seam with Q1 and transverse seam with Q4.',
+      assembled: { pivot2D: [0, yCenterSeam], pos3D: [0, topY3D, 0], uAxis: [1, 0, 0], vAxis: [0, 0, -1] }
+    },
+    {
+      id: 'trap_q3_fr',
+      name: 'Trapezoid Quadrant 03 (Narrow Front-Right)',
+      role: `${halfL} × ${halfMid}/${halfNarrow} mm`,
+      color: SWISS_PALETTE[2],
+      points2D: q3Poly,
+      sharedWith: 'Board 03: shares longitudinal center seam with Q4 and transverse seam with Q1.',
+      assembled: { pivot2D: [0, yCenterSeam], pos3D: [0, topY3D, 0], uAxis: [1, 0, 0], vAxis: [0, 0, -1] }
+    },
+    {
+      id: 'trap_q4_br',
+      name: 'Trapezoid Quadrant 04 (Narrow Back-Right)',
+      role: `${halfL} × ${halfMid}/${halfNarrow} mm`,
+      color: SWISS_PALETTE[3],
+      points2D: q4Poly,
+      sharedWith: 'Board 04: shares longitudinal center seam with Q3 and transverse seam with Q2.',
+      assembled: { pivot2D: [0, yCenterSeam], pos3D: [0, topY3D, 0], uAxis: [1, 0, 0], vAxis: [0, 0, -1] }
     }
-  }
+  );
 
-  // 2. Bottom Leg Board (y in [-hy .. -hy + tableH]): 3 Vertical Trestle Leg Panels (Wide, Center, Narrow)
-  const legY0 = -hy;
-  const legY1 = -hy + tableH;
-  const nLegs = nTopBoards + 1; // 3 legs for 2 boards (4m table), 2 legs for 1 board
-  const legColW = L / nLegs;
+  // 2. ZERO-WASTE ANGLED OFFCUTS -> Structural Under-Table Longitudinal Apron Beams!
+  const beamZ = Math.round(halfNarrow * 0.55);
+  const offTopL = [[-hx, hy], [0, yCenterSeam + halfMid], [0, hy]];
+  const offBotL = [[-hx, yLegTop], [0, yLegTop], [0, yCenterSeam - halfMid]];
+  const offTopR = [[0, yCenterSeam + halfMid], [hx, yCenterSeam + halfNarrow], [hx, hy], [0, hy]];
+  const offBotR = [[0, yLegTop], [hx, yLegTop], [hx, yCenterSeam - halfNarrow], [0, yCenterSeam - halfMid]];
 
-  for (let i = 0; i < nLegs; i++) {
-    const lx0 = -hx + i * legColW;
-    const lx1 = lx0 + legColW;
-    const rLeg = getPostKerfRect(lx0, legY0, lx1, legY1, hx, hy, dInt, dExt);
-    const tPos = nLegs === 1 ? 0.5 : i / (nLegs - 1);
-    const legWorldX = -totalL * 0.38 + tPos * (totalL * 0.76);
+  pieces.push(
+    {
+      id: 'trap_beam_fl',
+      name: 'Under-Table Beam 01 (Offcut Q1)',
+      role: `L ${halfL} mm`,
+      color: SWISS_PALETTE[4],
+      points2D: offTopL,
+      sharedWith: 'Zero-waste triangular offcut from Quadrant 01; mounted vertically as under-table beam.',
+      assembled: { pivot2D: [0, hy - dExt], pos3D: [0, legHNet, -beamZ], uAxis: [1, 0, 0], vAxis: [0, 1, 0] }
+    },
+    {
+      id: 'trap_beam_bl',
+      name: 'Under-Table Beam 02 (Offcut Q2)',
+      role: `L ${halfL} mm`,
+      color: SWISS_PALETTE[5],
+      points2D: offBotL,
+      sharedWith: 'Zero-waste triangular offcut from Quadrant 02; mounted vertically as under-table beam.',
+      assembled: { pivot2D: [0, yLegTop + dInt], pos3D: [0, legHNet, beamZ], uAxis: [1, 0, 0], vAxis: [0, -1, 0] }
+    },
+    {
+      id: 'trap_beam_fr',
+      name: 'Under-Table Beam 03 (Offcut Q3)',
+      role: `L ${halfL} mm`,
+      color: SWISS_PALETTE[6],
+      points2D: offTopR,
+      sharedWith: 'Zero-waste trapezoidal offcut from Quadrant 03; mounted vertically as under-table beam.',
+      assembled: { pivot2D: [0, hy - dExt], pos3D: [0, legHNet, -beamZ], uAxis: [1, 0, 0], vAxis: [0, 1, 0] }
+    },
+    {
+      id: 'trap_beam_br',
+      name: 'Under-Table Beam 04 (Offcut Q4)',
+      role: `L ${halfL} mm`,
+      color: SWISS_PALETTE[7],
+      points2D: offBotR,
+      sharedWith: 'Zero-waste trapezoidal offcut from Quadrant 04; mounted vertically as under-table beam.',
+      assembled: { pivot2D: [0, yLegTop + dInt], pos3D: [0, legHNet, beamZ], uAxis: [1, 0, 0], vAxis: [0, -1, 0] }
+    }
+  );
 
+  // 3. LEG BOARD (Bottom Strip: y in [-hy .. yLegTop]): 3 Trestle Leg Panels scaled to Wide, Mid & Narrow spans!
+  const legSpans = [Math.round(wWide * 0.72), Math.round((wWide + wNarrow) * 0.36), Math.round(wNarrow * 0.72)];
+  const sumLegSpans = legSpans[0] + legSpans[1] + legSpans[2];
+  const legXs = [-totalL * 0.38, 0, totalL * 0.38];
+  let curX = -hx;
+
+  for (let i = 0; i < 3; i++) {
+    const segW = i < 2 ? Math.round((legSpans[i] / sumLegSpans) * L) : Math.round(hx - curX);
+    const lx0 = curX;
+    const lx1 = i < 2 ? curX + segW : hx;
+    const rLeg = getPostKerfRect(lx0, -hy, lx1, yLegTop, hx, hy, dInt, dExt);
     pieces.push({
       id: `trap_leg_${i + 1}`,
-      name: `Trestle Leg Panel 0${i + 1} (Leg Board)`,
-      role: `W ${Math.round(legColW)} × H ${tableH} mm`,
-      color: SWISS_PALETTE[(i + 2) % SWISS_PALETTE.length],
-      points2D: rectPoly(lx0, legY0, lx1, legY1),
-      sharedWith: 'Full-height vertical trestle leg supporting the multi-board trapezoid tabletop.',
+      name: `Trestle Leg Panel 0${i + 1}`,
+      role: `W ${Math.round(lx1 - lx0)} × H ${tableH} mm`,
+      color: SWISS_PALETTE[(i + 8) % SWISS_PALETTE.length],
+      points2D: rectPoly(lx0, -hy, lx1, yLegTop),
+      sharedWith: 'Full-height vertical trestle leg supporting the 2×2 trapezoid tabletop.',
       assembled: {
         pivot2D: [rLeg.cx, rLeg.cy],
-        pos3D: [legWorldX, rLeg.h / 2, 0],
+        pos3D: [legXs[i], rLeg.h / 2, 0],
         uAxis: [0, 0, -1],
         vAxis: [0, 1, 0]
       }
     });
+    curX = lx1;
   }
 
   return {
@@ -2351,7 +2393,7 @@ function generateTrapezoidTableGeometry() {
       nomDepth: wWide,
       nomHeight: tableH + T,
       primaryHeight: totalL,
-      ergonomicNote: `${nTopBoards + 1} BOARDS · TRAPEZOID XL`
+      ergonomicNote: `2×2 QUADRANTS · MAX 4.2×2.4M`
     }
   };
 }
