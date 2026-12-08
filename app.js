@@ -1658,29 +1658,32 @@ function generateOvalTableGeometry() {
     return pts;
   };
 
+  // X-base diagonal angle & exact ellipse radius along that diagonal:
+  const diagAngle = Math.atan2(ry * 0.65, rx * 0.85);
+  const cA = Math.cos(diagAngle);
+  const sA = Math.sin(diagAngle);
+  const rEllipseDiag = 1 / Math.hypot(cA / rx, sA / ry);
+  const overhangMargin = 65; // Keeps all 4 legs cleanly INSIDE the oval tabletop!
+  const spineGap = T / 2 + 1.0;
+  const maxLegLen = Math.max(260, rEllipseDiag - overhangMargin - spineGap);
+  // Trim the overlapping inner center portion of each spandrel leg so all 4 legs meet cleanly at the X-joint with 0 overlap:
+  const trimX = clamp(hx - maxLegLen, 0, rx * 0.65);
+  const aTrim = Math.acos(clamp(trimX / rx, 0, 0.99));
+  const yTrim = ry * Math.sin(aTrim);
+
   // #01 Central Elliptical Tabletop
   const ovalPts = sampleEllipse(0, Math.PI * 2, 72);
   ovalPts.pop();
 
-  // #02..#05 Four Identical Curved Spandrel Legs (100% Zero-Waste around the ellipse!)
-  // Each leg has:
-  // - Flat foot pad along y = 0 (from rx to hx) -> rests on Floor Y = 0!
-  // - Long straight top edge along y = ±hy (from 0 to ±hx) -> attaches flat under the Tabletop!
-  // - Concave elliptical arch connecting the center-top to the outer floor foot!
-  const legTR = [[rx, 0], [hx, 0], [hx, hy], [0, hy], [0, ry], ...sampleEllipse(Math.PI / 2, 0, 22)];
-  const legTL = [[0, ry], [0, hy], [-hx, hy], [-hx, 0], [-rx, 0], ...sampleEllipse(Math.PI, Math.PI / 2, 22)];
-  const legBL = [[-rx, 0], [-hx, 0], [-hx, -hy], [0, -hy], [0, -ry], ...sampleEllipse((3 * Math.PI) / 2, Math.PI, 22)];
-  const legBR = [[0, -ry], [0, -hy], [hx, -hy], [hx, 0], [rx, 0], ...sampleEllipse(Math.PI * 2, (3 * Math.PI) / 2, 22)];
+  // #02..#05 Four Curved X-Arch Legs (Trimmed at x = ±trimX so they sit 100% INSIDE the oval with ZERO center overlap!)
+  const legTR = [[rx, 0], [hx, 0], [hx, hy], [trimX, hy], [trimX, yTrim], ...sampleEllipse(aTrim, 0, 22)];
+  const legTL = [[-trimX, yTrim], [-trimX, hy], [-hx, hy], [-hx, 0], [-rx, 0], ...sampleEllipse(Math.PI, Math.PI - aTrim, 22)];
+  const legBL = [[-rx, 0], [-hx, 0], [-hx, -hy], [-trimX, -hy], [-trimX, -yTrim], ...sampleEllipse(Math.PI + aTrim, Math.PI, 22)];
+  const legBR = [[trimX, -yTrim], [trimX, -hy], [hx, -hy], [hx, 0], [rx, 0], ...sampleEllipse(Math.PI * 2, Math.PI * 2 - aTrim, 22)];
 
   const { dInt, dExt } = getActiveKerfOffsets();
   const hyNet = hy - dExt;
   const legHActual = hyNet;
-
-  // X-base diagonal angle so the 4 curved legs cross at the center under the oval tabletop:
-  const diagAngle = Math.atan2(ry * 0.56, rx * 0.88);
-  const cA = Math.cos(diagAngle);
-  const sA = Math.sin(diagAngle);
-  const spineGap = T / 2 + 0.5;
 
   const pieces = [
     {
@@ -1689,7 +1692,7 @@ function generateOvalTableGeometry() {
       role: `${rx * 2} × ${ry * 2} mm`,
       color: SWISS_PALETTE[0],
       points2D: ovalPts,
-      sharedWith: 'Shares 100% of its elliptical perimeter cut with the 4 curved X-arch legs.',
+      sharedWith: 'Shares its elliptical perimeter cut with the 4 curved X-arch legs.',
       assembled: {
         pivot2D: [0, 0],
         pos3D: [0, legHActual + T / 2 + 0.5, 0],
@@ -1700,12 +1703,12 @@ function generateOvalTableGeometry() {
     {
       id: 'oval_leg_tr',
       name: 'Curved X-Arch Leg 01 (+X/-Z)',
-      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
+      role: `L ${Math.round(hx - trimX)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[1],
       points2D: legTR,
-      sharedWith: 'Top-Right spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
+      sharedWith: 'Trimmed to stay 100% inside the oval tabletop with zero center overlap.',
       assembled: {
-        pivot2D: [0, dInt],
+        pivot2D: [trimX + dInt, dInt],
         pos3D: [spineGap * cA, 0, -spineGap * sA],
         uAxis: [cA, 0, -sA],
         vAxis: [0, 1, 0]
@@ -1714,12 +1717,12 @@ function generateOvalTableGeometry() {
     {
       id: 'oval_leg_tl',
       name: 'Curved X-Arch Leg 02 (-X/-Z)',
-      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
+      role: `L ${Math.round(hx - trimX)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[2],
       points2D: legTL,
-      sharedWith: 'Top-Left spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
+      sharedWith: 'Trimmed to stay 100% inside the oval tabletop with zero center overlap.',
       assembled: {
-        pivot2D: [0, dInt],
+        pivot2D: [-trimX - dInt, dInt],
         pos3D: [-spineGap * cA, 0, -spineGap * sA],
         uAxis: [cA, 0, sA],
         vAxis: [0, 1, 0]
@@ -1728,12 +1731,12 @@ function generateOvalTableGeometry() {
     {
       id: 'oval_leg_bl',
       name: 'Curved X-Arch Leg 03 (-X/+Z)',
-      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
+      role: `L ${Math.round(hx - trimX)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[3],
       points2D: legBL,
-      sharedWith: 'Bottom-Left spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
+      sharedWith: 'Trimmed to stay 100% inside the oval tabletop with zero center overlap.',
       assembled: {
-        pivot2D: [0, -dInt],
+        pivot2D: [-trimX - dInt, -dInt],
         pos3D: [-spineGap * cA, 0, spineGap * sA],
         uAxis: [cA, 0, -sA],
         vAxis: [0, -1, 0]
@@ -1742,12 +1745,12 @@ function generateOvalTableGeometry() {
     {
       id: 'oval_leg_br',
       name: 'Curved X-Arch Leg 04 (+X/+Z)',
-      role: `L ${Math.round(hx)} × H ${Math.round(hy)} mm`,
+      role: `L ${Math.round(hx - trimX)} × H ${Math.round(hy)} mm`,
       color: SWISS_PALETTE[4],
       points2D: legBR,
-      sharedWith: 'Bottom-Right spandrel: flat top edge supports the ellipse, concave arch drops to the floor foot.',
+      sharedWith: 'Trimmed to stay 100% inside the oval tabletop with zero center overlap.',
       assembled: {
-        pivot2D: [0, -dInt],
+        pivot2D: [trimX + dInt, -dInt],
         pos3D: [spineGap * cA, 0, spineGap * sA],
         uAxis: [cA, 0, sA],
         vAxis: [0, -1, 0]
