@@ -50,13 +50,13 @@ Open [`app.js`](./app.js) at **lines 7–19**:
 
 ```javascript
 export const WOODX_CONFIG = {
-  // 1. FACTORY EMAIL (HERO) — Edit this line when needed:
-  factoryEmail: 'nacho.monereo@iaac.net',
-  factoryName: 'HERO FACTORY',
+  // 1. FACTORY EMAIL (HERSO) — Edit this line when needed:
+  factoryEmail: 'info@herso.nl',
+  factoryName: 'HERSO',
 
-  // 2. FIXED CNC BIT OPTIONS (mm) & DEFAULT THICKNESS:
+  // 2. FIXED CNC BIT OPTIONS FOR INDUSTRY (mm) & DEFAULT THICKNESS:
   defaultBitMm: 6,
-  allowedBitsMm: [6, 10, 12],
+  allowedBitsMm: [6, 10, 12, 16],
   defaultThicknessMm: 24,
 
   // 3. STANDARD BOARD (122 x 244 cm = 2440 x 1220 mm):

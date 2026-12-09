@@ -6,7 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // ============================================================================
 export const WOODX_CONFIG = {
   // 1. FACTORY EMAIL (HERSO) — Edit this line when needed:
-  factoryEmail: 'nacho.monereo@iaac.net',
+  factoryEmail: 'info@herso.nl',
   factoryName: 'HERSO',
 
   // 2. FIXED CNC BIT OPTIONS FOR INDUSTRY (mm) & DEFAULT THICKNESS:
