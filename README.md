@@ -1,24 +1,30 @@
-# WOOD-X // 100% Zero-Waste Parametric Furniture & Architectural Studio
+# WOOD-X × HERSO — Zero-Waste Parametric Furniture & Architectural Studio
 
 **Live Web App (GitHub Pages):** [https://hersoewoodx.github.io/zero-waste-woodx/](https://hersoewoodx.github.io/zero-waste-woodx/)  
 **GitHub Repository:** [https://github.com/hersoewoodx/zero-waste-woodx](https://github.com/hersoewoodx/zero-waste-woodx)  
 **Languages:** English (`EN`) · Español (`ES`) · Nederlands (`NL`)
 
-WOOD-X is a standalone, zero-build, client-side parametric furniture web application (Vanilla JS + Three.js + SVG + 1:1 DXF exporter). Any user can configure **100% Zero-Waste** furniture on standard **`2440 × 1220 mm` (122 × 244 cm)** boards, inspect the 2D cutting sheet & 3D assembly in real time, and send an interactive factory order (single self-contained `.HTML` console + 1:1 CNC `.DXF`) to **HERO Factory**.
+---
+
+## About & Project Credits
+
+**WOOD-X** was developed in collaboration with **IAAC (Institute for Advanced Architecture of Catalonia)** and **HERSO**, within the framework of the European **eWoodX** project under **CIRCULOS**.
+
+The platform is a standalone, zero-build, client-side parametric furniture studio (Vanilla JS + Three.js + SVG + 1:1 CNC `.DXF` exporter). It enables any user to configure **100% Zero-Waste** furniture cut from standard **`2440 × 1220 mm` (122 × 244 cm)** timber boards, preview the 2D shared-cut layout and 3D assembly in real time, and send an interactive production order (self-contained `.HTML` factory console + 1:1 CNC `.DXF`) directly to **HERSO** (`info@herso.nl`).
 
 ---
 
 ## 1. Quick Start for Developers
 
-No build tools, bundlers, or `npm install` are required — the app runs directly in any modern browser over a static HTTP server (needed only for ES modules and textures).
+No build tools, bundlers, or `npm install` are required — the application runs directly in any modern browser over a static HTTP server (needed only for ES modules and textures).
 
 ### Project Files
 | File | Role |
 |---|---|
-| `index.html` | Main UI layout: typology tabs, minimalist sidebar (`01 Design`, `02 Size`, `00 Board & Bit`), 2D/3D split viewports, `PLANS / PDF` modal, and `SEND TO FACTORY` modal. |
-| `app.js` | Core engine: `WOODX_CONFIG`, `I18N` (`en`/`es`/`nl`), 8 Zero-Waste geometry generators, CNC Kerf & Cutting Method offset engine, Three.js 3D renderer, 2D SVG interactive sheet, Architectural Plans/Sections projector, 1:1 Multi-layer `.DXF` exporter, interactive standalone Factory `.HTML` generator, and Email dispatch. |
+| `index.html` | Main UI layout: 10 Zero-Waste typology tabs, minimalist sidebar (`01 Design`, `02 Size`, `00 Board`), 2D/3D split viewports, `PLANS / PDF` HERSO factory console, and `SEND TO HERSO` modal. |
+| `app.js` | Core engine: `WOODX_CONFIG`, `I18N` (`en`/`es`/`nl`), 10 Zero-Waste geometry generators, CNC kerf & cutting-method offset engine, Three.js 3D renderer, 2D SVG interactive sheet, Architectural Plans & Sections projector, 1:1 multi-layer `.DXF` exporter, interactive standalone Factory `.HTML` generator, and email dispatch. |
 | `styles.css` | Architectural Swiss-grid UI styling and `@media print` A3 landscape blueprint rules. |
-| `wood-texture.jpg` | High-res laminated wood texture mapped 1:1 onto both the 2D board and 3D extruded parts. |
+| `wood-texture.jpg` | High-resolution laminated wood texture mapped 1:1 onto both the 2D board and 3D extruded parts. |
 | `START-WOOD-X.bat` | One-click Windows local server (`python -m http.server 8080`). |
 | `OPEN-WOOD-X-ONLINE.html` | Direct HTML launcher pointing to the live GitHub Pages deployment. |
 
@@ -34,7 +40,7 @@ python -m http.server 8080
 ```bash
 git clone https://github.com/hersoewoodx/zero-waste-woodx.git
 cd zero-waste-woodx
-# Make your edits, verify JS syntax:
+# Make your edits and verify JS syntax:
 node --check app.js
 git add -A
 git commit -m "Describe your change"
@@ -66,21 +72,21 @@ export const WOODX_CONFIG = {
 
 ---
 
-## 3. Factory Workflow: Bit Size (`6 / 10 / 12 mm`), Cutting Methods & Auto-Compensated Joints
+## 3. HERSO Industry Workflow: Bit Distance (`0–16 mm`), Cutting Methods & Auto-Compensated Joints
 
-When an order is sent to the factory, the email is kept **clean and minimal** (1 interactive link + 1 single self-contained `.HTML` factory console file).
+To keep the client experience simple, CNC bit and cutting-method controls are hidden from the client sidebar and exposed exclusively in the **HERSO Factory Console** (`PLANS / PDF` and the self-contained `.HTML` blueprint sent by email).
 
-Inside the interactive `.HTML` file (or the live app's `PLANS / PDF` view), the factory operator can switch **both**:
-1. **CNC Bit Diameter**: `6 mm` | `10 mm` | `12 mm`
+Inside the interactive `.HTML` console (or the live app's `PLANS / PDF` view), the factory operator can configure:
+1. **CNC Bit Distance**: quick presets (`6 mm`, `10 mm`, `12 mm`, `16 mm`) or fine slider (`0–16 mm`).
 2. **Cutting Method**:
    - **`SHARED (-K/2)`**: Single-pass shared interior cut lines; each adjacent part loses `K/2` per shared interior edge (`0 mm` on exterior board edges). Maximum material efficiency.
    - **`OFFSET (-K)`**: Independent per-part offset (`-K` per interior edge, `-K/2` exterior) when parts are nested/cut individually.
-   - **`NOMINAL (0)`**: Exact nominal dimensions (`0 mm` offset) for CAM software that applies its own tool-radius compensation or expands the stock sheet.
+   - **`NOMINAL (0)`**: Exact nominal dimensions (`0 mm` offset) for CAM software applying its own tool-radius compensation.
 
-### How Joint Fit & Assembly Are Protected
-- Changing the bit (`6 / 10 / 12 mm`) or cutting method updates the real execution size (`W × D × H`) and every part contour in the 2D plan, 4 horizontal plan sections, 2 vertical sections, cut list table, and 1:1 `.DXF`.
-- **All mating joints are auto-compensated**: e.g., in the Modular Sofa, the backrest through-mortise hole automatically resizes to `toothWNet + 1.0 mm × T + 1.0 mm` (and the CNC pocket centerline in layer `02_CUT_INTERIOR_HOLES` is inset by `K/2`), while side walls, shelves, and frames recalculate their post-kerf mating spans (`getPostKerfRect`) so parts always assemble cleanly without collisions or loose gaps.
-- The standalone `.HTML` file embeds **all 9 combinations** (`3 Bits × 3 Cutting Methods`) of both the complete visual blueprint and the 1:1 multi-layer `.DXF` file, so the factory can switch settings offline and download the exact `.DXF` in one click.
+### Auto-Compensated Assembly Fit
+- Changing the bit distance (`0–16 mm`) or cutting method updates the real execution dimensions (`W × D × H`), every part contour in the full-width 2D cutting plan, all 4 horizontal plan sections, 2 vertical sections, the cut-list table, and the 1:1 `.DXF`.
+- **All mating joints auto-compensate** (`getPostKerfRect` and pre-compensated mortise cutouts with `K/2` CNC pocket centerlines in layer `02_CUT_INTERIOR_HOLES`) so parts always assemble cleanly without collisions or loose gaps.
+- The standalone `.HTML` file embeds the interactive plans and 1:1 multi-layer `.DXF` packages for offline factory use.
 
 ---
 
@@ -117,7 +123,7 @@ Each `piece` object follows this schema:
 }
 ```
 
-> The CNC Kerf offset engine, multi-layer `.DXF` exporter, 4 horizontal architectural plans (`02.1`–`02.4`), 2 vertical sections (`D-D` / `E-E`), and interactive Factory `.HTML` console work **automatically** for any typology following this schema.
+> The CNC kerf offset engine, multi-layer `.DXF` exporter, full-width 2D cutting plan, 4 horizontal architectural plans (`02.1`–`02.4`), 2 vertical sections (`D-D` / `E-E`), and interactive Factory `.HTML` console work **automatically** for any typology following this schema.
 
 ### 4 Steps to Register a New Typology
 1. Add default parameters in `state.params.<id>` in `app.js`.
@@ -132,18 +138,18 @@ Each `piece` object follows this schema:
 Copy and paste this prompt into any AI coding assistant to add a new furniture line to this repository:
 
 ```markdown
-I want to add a new 100% Zero-Waste furniture line to the WOOD-X repository (`index.html` and `app.js`).
+I want to add a new 100% Zero-Waste furniture line to the WOOD-X × HERSO repository (`index.html` and `app.js`).
 
 ### New Furniture Brief:
 - Typology Name / ID: [e.g. Modular Desk / Bench / Bed]
 - Base Stock Board: Standard 2440 × 1220 mm (or exact sub-module 1220 × 1220 mm)
-- User Sliders (max 3–4 short labels): [e.g. Width, Depth, Height]
+- User Sliders (max 3–4 short furniture-focused labels): [e.g. Width, Depth, Height]
 - Zero-Waste Board Partition Idea: [e.g. Tabletop from central strip, legs nested in corners sharing diagonal cuts]
 
 ### WOOD-X Technical Rules:
 1. 2D board is centered at `[0, 0]`, spanning `x ∈ [-L/2, +L/2]` and `y ∈ [-W/2, +W/2]`.
 2. `points2D` polygons must partition 100% of `L × W` via shared interior cut lines (0% waste).
 3. In 3D (`assembled`), floor is `Y = 0` (`+Y` up, `+X` width, `+Z` depth).
-4. Use `getActiveKerfOffsets()` and `getPostKerfRect(...)` so all mating joints and `summaryDims` (`width/depth/height` + `nomWidth/nomDepth/nomHeight`) auto-compensate for Bit (`6/10/12 mm`) and Cut Method (`shared`/`full_kerf`/`nominal`).
+4. Use `getActiveKerfOffsets()` and `getPostKerfRect(...)` so all mating joints and `summaryDims` (`width/depth/height` + `nomWidth/nomDepth/nomHeight`) auto-compensate for Bit Distance (`0–16 mm`) and Cut Method (`shared`/`full_kerf`/`nominal`).
 5. Register the typology in `state.params`, `I18N` (`en`, `es`, `nl`), `TYPOLOGY_CONFIG`, `getCurrentModelData()`, and `#typologyTabs` in `index.html`.
 ```
