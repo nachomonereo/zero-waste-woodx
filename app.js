@@ -36,7 +36,10 @@ const SWISS_PALETTE = [
 ];
 
 const state = {
-  lang: 'en',       // 'en' | 'es' | 'nl'
+  lang: 'en',       // Default English ('en' | 'es' | 'nl')
+  driveMode: 'object', // 'object' (furniture sliders drive board) | 'board' (board L x W sliders drive furniture!)
+  customBoardL: 2400,
+  customBoardW: 1000,
   typology: 'chair',
   sheetL: 1260,     // Automatically computed from active typology parameters
   sheetW: 1200,     // Automatically computed from active typology parameters
@@ -160,6 +163,10 @@ const I18N = {
     depth: 'DEPTH',
     height: 'HEIGHT',
     sec00: '00 / Board',
+    driveObject: 'OBJECT',
+    driveBoard: 'BOARD',
+    boardL: 'Board Length',
+    boardW: 'Board Width',
     thickness: 'Thickness',
     bitOffset: 'Bit Offset',
     cutMethod: 'Cut Method',
@@ -272,6 +279,10 @@ const I18N = {
     depth: 'FONDO',
     height: 'ALTO',
     sec00: '00 / Tablero',
+    driveObject: 'MUEBLE',
+    driveBoard: 'TABLERO',
+    boardL: 'Largo Tablero',
+    boardW: 'Ancho Tablero',
     thickness: 'Espesor',
     bitOffset: 'Offset Fresa',
     cutMethod: 'Método de Corte',
@@ -384,6 +395,10 @@ const I18N = {
     depth: 'DIEPTE',
     height: 'HOOGTE',
     sec00: '00 / Plaat',
+    driveObject: 'MEUBEL',
+    driveBoard: 'PLAAT',
+    boardL: 'Plaat Lengte',
+    boardW: 'Plaat Breedte',
     thickness: 'Dikte',
     bitOffset: 'Frees Offset',
     cutMethod: 'Snijmethode',
@@ -520,8 +535,8 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 1440, max: 2440, step: 100, unit: ' mm' },
-      { key: 'boardWidth', label: 'Board Width', min: 920, max: 1220, step: 60, unit: ' mm' },
+      { key: 'tableLength', label: 'Length', min: 1440, max: 2440, step: 20, unit: ' mm' },
+      { key: 'boardWidth', label: 'Width', min: 800, max: 1220, step: 20, unit: ' mm' },
       { key: 'tableHeight', label: 'Height', min: 680, max: 780, step: 20, unit: ' mm' },
       { key: 'legStripWidth', label: 'Leg Width', min: 70, max: 110, step: 10, unit: ' mm' },
       { key: 'taperInset', label: 'Taper', min: 30, max: 105, step: 15, unit: ' mm' },
@@ -544,8 +559,8 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 800, max: 1220, step: 60, unit: ' mm' },
-      { key: 'tableWidth', label: 'Width', min: 540, max: 840, step: 60, unit: ' mm' },
+      { key: 'tableLength', label: 'Length', min: 800, max: 1600, step: 20, unit: ' mm' },
+      { key: 'tableWidth', label: 'Width', min: 540, max: 1000, step: 20, unit: ' mm' },
       { key: 'tableHeight', label: 'Height', min: 340, max: 460, step: 20, unit: ' mm' },
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' }
     ]
@@ -571,8 +586,8 @@ const TYPOLOGY_CONFIG = {
       { key: 'shelfCount', label: 'Shelves', min: 4, max: 6, step: 1, unit: '' },
       { key: 'tierSpacing', label: 'Shelf Spacing', min: 240, max: 360, step: 60, unit: ' mm' },
       { key: 'uprightPairs', label: 'Upright Pairs', min: 2, max: 3, step: 1, unit: '' },
-      { key: 'shelfWidth', label: 'Shelf Width', min: 740, max: 1340, step: 60, unit: ' mm' },
-      { key: 'shelfDepth', label: 'Depth', min: 245, max: 365, step: 30, unit: ' mm' },
+      { key: 'shelfWidth', label: 'Shelf Width', min: 600, max: 1400, step: 20, unit: ' mm' },
+      { key: 'shelfDepth', label: 'Depth', min: 200, max: 365, step: 5, unit: ' mm' },
       { key: 'zigZagAmp', label: 'Teeth / Straight', min: 0, max: 65, step: 5, unit: ' mm' },
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' }
     ]
@@ -584,8 +599,8 @@ const TYPOLOGY_CONFIG = {
     hint: '',
     sliders: [
       { key: 'shelfLevels', label: 'Levels (Low / Tall)', min: 1, max: 2, step: 1, unit: '' },
-      { key: 'cabinetWidth', label: 'Width', min: 920, max: 1520, step: 60, unit: ' mm' },
-      { key: 'cabinetDepth', label: 'Depth', min: 300, max: 400, step: 10, unit: ' mm' },
+      { key: 'cabinetWidth', label: 'Width', min: 800, max: 1520, step: 20, unit: ' mm' },
+      { key: 'cabinetDepth', label: 'Depth', min: 260, max: 400, step: 5, unit: ' mm' },
       { key: 'shelfRecess', label: 'Inner Recess', min: 60, max: 100, step: 10, unit: ' mm' },
       { key: 'doorOpenAngle', label: 'Door Angle', min: 0, max: 85, step: 5, unit: '°' }
     ]
@@ -1119,19 +1134,19 @@ function generateChairGeometry() {
   const T = state.thickness;
   const p = state.params.chair;
 
-  const seatW = p.seatWidth;      // 610 .. 1830 mm (61mm steps; 1830 + 610 = 2440mm Standard Sheet!)
+  const seatW = p.seatWidth;      // 610mm (Armchair) to 1900mm (Sofa)
   const toothW = clamp(p.toothWidth, 120, seatW - 180);
   const rFillet = p.cornerRadius; // 0 .. 48 mm
-  const fixedDepth = 610;         // Standardized 610 mm depth (1/2 of 1220mm standard sheet!)
-  const fixedArmH = 610;          // Standardized 610 mm side/armrest height (2 × 610 = 1220mm!)
-  const fixedSeatH = 420;         // Standardized 420 mm ergonomic seat height
+  const W = state.driveMode === 'board' ? clamp(state.customBoardW, 800, 1400) : 1220;
+  const fixedDepth = Math.round(W / 2);         // 610 mm at W=1220, 500 mm at W=1000
+  const fixedArmH = Math.round(W / 2);          // 610 mm at W=1220, 500 mm at W=1000
+  const fixedSeatH = Math.round(fixedArmH * 0.69); // Ergonomic seat height
 
-  const backTotalH = 490;         // Combined Backrest + Rear Spine (490 + 490 + 240 = 1220mm!)
-  const seatD = 490;              // Ergonomic seat depth (490 mm)
-  const frontApronH = 240;        // Front structural support apron under seat (240 mm)
+  const frontApronH = Math.round(W * 0.197);    // 240 mm at W=1220, 197 mm at W=1000
+  const seatD = Math.round((W - frontApronH) / 2); // 490 mm at W=1220, 402 mm at W=1000
+  const backTotalH = W - frontApronH - seatD;   // Exact remainder -> 100% Zero-Waste!
 
   const L = seatW + fixedDepth;
-  const W = 1220;                 // Standardized 122 cm (1220 mm) sheet width!
   state.sheetL = L;
   state.sheetW = W;
 
@@ -2613,8 +2628,8 @@ function generateCabinetGeometry() {
   const sinD = Math.sin(doorRad);
 
   // Single Board Credenza with Custom Width & Depth (Default 1220 × 330 mm -> Exact 2440 × 1220 mm Standard Sheet!)
-  const cabW = clamp(p.cabinetWidth || 1220, 920, 1520);
-  const cabD = clamp(p.cabinetDepth || 330, 300, 400);
+  const cabW = clamp(p.cabinetWidth || 1220, 800, 1520);
+  const cabD = clamp(p.cabinetDepth || 330, 260, 400);
   const doorH = 460;                                  // Standard door compartment height (460 mm)
   const L = 6 * cabD + doorH;                         // Default: 6 * 330 + 460 = 2440 mm!
   const W = cabW;                                     // Default: 1220 mm!
@@ -2916,8 +2931,8 @@ function generateLowCredenzaGeometry() {
   const T = state.thickness;
   const p = state.params.cabinet;
 
-  const cabW = clamp(p.cabinetWidth || 1220, 920, 1520);
-  const cabD = clamp(p.cabinetDepth || 330, 300, 400);
+  const cabW = clamp(p.cabinetWidth || 1220, 800, 1520);
+  const cabD = clamp(p.cabinetDepth || 330, 260, 400);
   const cabH = 480;
   const doorInset = 25;
   const shelfRecess = clamp(p.shelfRecess || 80, 60, 100);
@@ -4295,6 +4310,10 @@ function applyLanguageUI() {
   setTxt('lblDimD', dict.depth);
   setTxt('lblDimH', dict.height);
   setTxt('lblSec00Title', dict.sec00);
+  setTxt('btnDriveObject', dict.driveObject);
+  setTxt('btnDriveBoard', dict.driveBoard);
+  setTxt('lblBoardL', dict.boardL);
+  setTxt('lblBoardW', dict.boardW);
   setTxt('lblThickness', dict.thickness);
   setTxt('lblBitDiameter', dict.bitOffset);
   setTxt('lblCutMethod', dict.cutMethod);
@@ -4455,8 +4474,129 @@ function syncKerfDisplay() {
 sliderThickness.addEventListener('input', () => {
   state.thickness = parseFloat(sliderThickness.value);
   document.getElementById('valThickness').textContent = `${state.thickness} mm`;
+  if (state.driveMode === 'board') {
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+  }
   rebuildSceneAndSheet();
 });
+
+// ============================================================================
+// BIDIRECTIONAL DRIVE MODE: OBJECT SIZE <-> STOCK BOARD SIZE (e.g. 2400x1000)
+// ============================================================================
+const sliderBoardL = document.getElementById('sliderBoardL');
+const sliderBoardW = document.getElementById('sliderBoardW');
+const boardDriveControls = document.getElementById('boardDriveControls');
+
+function syncBoardSlidersUI() {
+  if (sliderBoardL) sliderBoardL.value = String(state.customBoardL);
+  if (sliderBoardW) sliderBoardW.value = String(state.customBoardW);
+  const vL = document.getElementById('valBoardL');
+  const vW = document.getElementById('valBoardW');
+  if (vL) vL.textContent = `${state.customBoardL} mm`;
+  if (vW) vW.textContent = `${state.customBoardW} mm`;
+}
+
+function setDriveMode(mode) {
+  state.driveMode = mode === 'board' ? 'board' : 'object';
+  document.querySelectorAll('#driveModeToggle [data-drive]').forEach((b) => {
+    b.classList.toggle('active', b.getAttribute('data-drive') === state.driveMode);
+  });
+  if (boardDriveControls) {
+    boardDriveControls.hidden = state.driveMode !== 'board';
+  }
+  if (state.driveMode === 'board') {
+    syncBoardSlidersUI();
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    buildDynamicSlidersUI();
+    rebuildSceneAndSheet();
+  } else {
+    rebuildSceneAndSheet();
+  }
+}
+
+function applyBoardSizeToActiveTypology(targetL, targetW) {
+  const T = state.thickness;
+  const t = state.typology;
+  const p = state.params[t];
+  if (!p) return;
+
+  if (t === 'chair') {
+    const W = clamp(targetW, 800, 1400);
+    const depth = Math.round(W / 2);
+    p.seatWidth = clamp(Math.round(targetL - depth), 610, 1900);
+  } else if (t === 'plankChair') {
+    p.chairCount = clamp(Math.floor(targetW / 200), 1, 6);
+  } else if (t === 'concentricTable') {
+    p.tableLength = clamp(Math.round(targetL), 1440, 2440);
+    p.boardWidth = clamp(Math.round(targetW), 800, 1220);
+  } else if (t === 'ovalTable') {
+    p.tableLength = clamp(Math.round(targetL), 1600, 2440);
+    p.tableWidth = clamp(Math.round(targetW), 900, 1480);
+  } else if (t === 'coffeeTable') {
+    p.tableWidth = clamp(Math.round(targetW), 540, 1000);
+    p.tableLength = clamp(Math.round(targetL - 2 * p.tableHeight), 800, 1600);
+  } else if (t === 'trapezoidTable') {
+    p.tableLength = clamp(Math.round(targetL), 2400, 4200);
+    p.wideEndWidth = clamp(Math.round(targetW - p.tableHeight), 1200, 2400);
+  } else if (t === 'shelf') {
+    const nFins = p.uprightPairs * 2;
+    const totalH = (p.shelfCount - 1) * p.tierSpacing + 140;
+    p.shelfDepth = clamp(Math.round(targetW / nFins), 200, 365);
+    p.shelfWidth = clamp(Math.round(targetL - totalH), 600, 1400);
+  } else if (t === 'cabinet') {
+    p.cabinetWidth = clamp(Math.round(targetW), 800, 1520);
+    if (Math.round(p.shelfLevels ?? 2) === 1) {
+      p.cabinetDepth = clamp(Math.round((targetL - 480) / 4), 260, 400);
+    } else {
+      p.cabinetDepth = clamp(Math.round((targetL - 460) / 6), 260, 400);
+    }
+  } else if (t === 'tvBench') {
+    p.benchLength = clamp(Math.round(targetL), 1600, 2440);
+    const innerH = Math.max(180, p.benchHeight - 2 * T);
+    p.benchDepth = clamp(Math.round((targetW - innerH) / 2), 280, 420);
+  } else if (t === 'curvedWall') {
+    p.wallHeight = clamp(Math.round(targetL), 1540, 2440);
+    p.pairWidth = clamp(Math.round(targetW / p.pairCount), 160, 304);
+  }
+}
+
+document.querySelectorAll('#driveModeToggle [data-drive]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setDriveMode(btn.getAttribute('data-drive'));
+  });
+});
+
+document.querySelectorAll('#boardPresetButtons [data-board-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const [pL, pW] = btn.getAttribute('data-board-preset').split('x').map(Number);
+    state.customBoardL = pL || 2400;
+    state.customBoardW = pW || 1000;
+    syncBoardSlidersUI();
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    buildDynamicSlidersUI();
+    rebuildSceneAndSheet();
+  });
+});
+
+if (sliderBoardL) {
+  sliderBoardL.addEventListener('input', () => {
+    state.customBoardL = parseFloat(sliderBoardL.value) || 2400;
+    syncBoardSlidersUI();
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    syncDynamicSlidersUI();
+    rebuildSceneAndSheet();
+  });
+}
+
+if (sliderBoardW) {
+  sliderBoardW.addEventListener('input', () => {
+    state.customBoardW = parseFloat(sliderBoardW.value) || 1000;
+    syncBoardSlidersUI();
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    syncDynamicSlidersUI();
+    rebuildSceneAndSheet();
+  });
+}
 
 document.querySelectorAll('#bitFixedButtons [data-bit]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -4546,6 +4686,9 @@ document.querySelectorAll('.type-btn').forEach((btn) => {
     state.zoom2D = 1.0;
     state.pan2D = [0, 0];
 
+    if (state.driveMode === 'board') {
+      applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    }
     buildDynamicSlidersUI();
     rebuildSceneAndSheet();
     setArchitecturalCamera();

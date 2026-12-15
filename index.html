@@ -146,13 +146,39 @@
         </div>
       </div>
 
-      <!-- 00: MINIMAL BOARD (BIT & CUT METHOD ARE INDUSTRY-ONLY IN PLANS/FACTORY CONSOLE) -->
+      <!-- 00: BOARD & DRIVE MODE (OBJECT SIZE vs BOARD SIZE) -->
       <div class="panel-section stock-board-block">
         <div class="section-header">
           <h2 id="lblSec00Title">00 / Board</h2>
+          <div class="mini-btns" id="driveModeToggle" style="display:flex;gap:3px;">
+            <button type="button" class="mini-btn active" data-drive="object" id="btnDriveObject" style="padding:3px 7px;font-size:9.5px;">OBJECT</button>
+            <button type="button" class="mini-btn" data-drive="board" id="btnDriveBoard" style="padding:3px 7px;font-size:9.5px;">BOARD</button>
+          </div>
         </div>
         <div class="board-live-box">
           <div class="board-dim-main" id="liveBoardSize">2440 × 1220 mm</div>
+        </div>
+
+        <!-- BOARD-DRIVEN CONTROLS (SHOWN WHEN 'BOARD' MODE IS ACTIVE) -->
+        <div id="boardDriveControls" hidden style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-border);">
+          <div class="mini-btns" id="boardPresetButtons" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 8px;">
+            <button type="button" class="mini-btn" data-board-preset="2400x1000">2400 × 1000</button>
+            <button type="button" class="mini-btn" data-board-preset="2440x1220">2440 × 1220</button>
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sliderBoardL" id="lblBoardL">Board Length</label>
+              <span class="val-display" id="valBoardL">2400 mm</span>
+            </div>
+            <input type="range" id="sliderBoardL" min="1200" max="4200" step="20" value="2400" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sliderBoardW" id="lblBoardW">Board Width</label>
+              <span class="val-display" id="valBoardW">1000 mm</span>
+            </div>
+            <input type="range" id="sliderBoardW" min="600" max="2400" step="20" value="1000" />
+          </div>
         </div>
 
         <div class="control-group" style="margin-top: 10px;">
@@ -403,6 +429,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=24"></script>
+  <script type="module" src="app.js?v=25"></script>
 </body>
 </html>
