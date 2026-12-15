@@ -266,11 +266,16 @@
           </div>
         </div>
         <div class="shop-topbar-actions">
-          <div class="mini-btns" id="shopBitButtons" style="display:flex;gap:4px;margin-right:4px;" title="HERSO Factory Bit">
-            <button type="button" class="mini-btn" data-shop-bit="6" style="padding:5px 8px;">6mm</button>
-            <button type="button" class="mini-btn" data-shop-bit="10" style="padding:5px 8px;">10mm</button>
-            <button type="button" class="mini-btn" data-shop-bit="12" style="padding:5px 8px;">12mm</button>
-            <button type="button" class="mini-btn" data-shop-bit="16" style="padding:5px 8px;">16mm</button>
+          <div class="mini-btns" id="shopBitButtons" style="display:flex;gap:4px;align-items:center;margin-right:4px;" title="HERSO Factory Bit Distance (0–16 mm)">
+            <button type="button" class="mini-btn" data-shop-bit="6" style="padding:5px 7px;">6mm</button>
+            <button type="button" class="mini-btn" data-shop-bit="10" style="padding:5px 7px;">10mm</button>
+            <button type="button" class="mini-btn" data-shop-bit="12" style="padding:5px 7px;">12mm</button>
+            <button type="button" class="mini-btn" data-shop-bit="16" style="padding:5px 7px;">16mm</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;padding:0 6px;color:#141414;">
+              <span>BIT:</span>
+              <input type="range" id="shopBitSlider" min="0" max="16" step="1" value="6" style="width:74px;accent-color:#141414;" />
+              <strong id="shopBitSliderVal" style="min-width:34px;">6 mm</strong>
+            </label>
           </div>
           <div class="mini-btns" id="shopCutMethodButtons" style="display:flex;gap:4px;margin-right:6px;" title="Factory Cut Method">
             <button type="button" class="mini-btn" data-shop-cut="shared" style="padding:5px 8px;">SHARED (-K/2)</button>
@@ -398,6 +403,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=23"></script>
+  <script type="module" src="app.js?v=24"></script>
 </body>
 </html>

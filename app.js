@@ -4420,9 +4420,7 @@ function setActiveCutMethodKey(methodKey) {
 }
 
 function syncKerfDisplay() {
-  if (!WOODX_CONFIG.allowedBitsMm.includes(Math.round(state.kerfWidth))) {
-    state.kerfWidth = WOODX_CONFIG.defaultBitMm;
-  }
+  state.kerfWidth = clamp(Number(state.kerfWidth) || 0, 0, 16);
   const cutKey = getActiveCutMethodKey();
   const rel =
     cutKey === 'nominal'
@@ -4432,8 +4430,12 @@ function syncKerfDisplay() {
       : state.kerfWidth / 2;
   const valKerfEl = document.getElementById('valKerf');
   if (valKerfEl) {
-    valKerfEl.textContent = `${state.kerfWidth.toFixed(0)} mm (-${rel.toFixed(0)} mm)`;
+    valKerfEl.textContent = `${state.kerfWidth.toFixed(0)} mm (-${rel.toFixed(1)} mm)`;
   }
+  const shopBitSlider = document.getElementById('shopBitSlider');
+  if (shopBitSlider) shopBitSlider.value = String(state.kerfWidth);
+  const shopBitSliderVal = document.getElementById('shopBitSliderVal');
+  if (shopBitSliderVal) shopBitSliderVal.textContent = `${state.kerfWidth} mm`;
   document.querySelectorAll('#bitFixedButtons [data-bit]').forEach((btn) => {
     const bVal = parseFloat(btn.getAttribute('data-bit'));
     btn.classList.toggle('active', Math.abs(bVal - state.kerfWidth) < 0.2);
@@ -4472,6 +4474,16 @@ document.querySelectorAll('#shopBitButtons [data-shop-bit]').forEach((btn) => {
     buildShopDrawingBlueprint();
   });
 });
+
+const shopBitSliderEl = document.getElementById('shopBitSlider');
+if (shopBitSliderEl) {
+  shopBitSliderEl.addEventListener('input', () => {
+    state.kerfWidth = clamp(parseFloat(shopBitSliderEl.value) || 0, 0, 16);
+    syncKerfDisplay();
+    rebuildSceneAndSheet();
+    buildShopDrawingBlueprint();
+  });
+}
 
 document.querySelectorAll('#cutMethodButtons [data-cut-method]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -4597,7 +4609,7 @@ function loadStateFromURL() {
     document.getElementById('valThickness').textContent = `${th} mm`;
   }
   const kf = parseFloat(params.get('kerf'));
-  if (!Number.isNaN(kf) && WOODX_CONFIG.allowedBitsMm.includes(Math.round(kf))) {
+  if (!Number.isNaN(kf) && kf >= 0 && kf <= 16) {
     state.kerfWidth = Math.round(kf);
   }
   const kmode = params.get('kmode');

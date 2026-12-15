@@ -1,7 +1,7 @@
 # WOOD-X // 100% Zero-Waste Parametric Furniture & Architectural Studio
 
-**Live Web App (GitHub Pages):** [https://nachomonereo.github.io/zero-waste-woodx/](https://nachomonereo.github.io/zero-waste-woodx/)  
-**GitHub Repository:** [https://github.com/nachomonereo/zero-waste-woodx](https://github.com/nachomonereo/zero-waste-woodx)  
+**Live Web App (GitHub Pages):** [https://hersoewoodx.github.io/zero-waste-woodx/](https://hersoewoodx.github.io/zero-waste-woodx/)  
+**GitHub Repository:** [https://github.com/hersoewoodx/zero-waste-woodx](https://github.com/hersoewoodx/zero-waste-woodx)  
 **Languages:** English (`EN`) · Español (`ES`) · Nederlands (`NL`)
 
 WOOD-X is a standalone, zero-build, client-side parametric furniture web application (Vanilla JS + Three.js + SVG + 1:1 DXF exporter). Any user can configure **100% Zero-Waste** furniture on standard **`2440 × 1220 mm` (122 × 244 cm)** boards, inspect the 2D cutting sheet & 3D assembly in real time, and send an interactive factory order (single self-contained `.HTML` console + 1:1 CNC `.DXF`) to **HERO Factory**.
@@ -32,7 +32,7 @@ python -m http.server 8080
 
 ### Deploy Updates to GitHub Pages
 ```bash
-git clone https://github.com/nachomonereo/zero-waste-woodx.git
+git clone https://github.com/hersoewoodx/zero-waste-woodx.git
 cd zero-waste-woodx
 # Make your edits, verify JS syntax:
 node --check app.js
@@ -40,7 +40,7 @@ git add -A
 git commit -m "Describe your change"
 git push origin main
 ```
-GitHub Pages automatically publishes `main` to `https://nachomonereo.github.io/zero-waste-woodx/`.
+GitHub Pages automatically publishes `main` to `https://hersoewoodx.github.io/zero-waste-woodx/`.
 
 ---
 
