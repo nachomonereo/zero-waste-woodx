@@ -37,8 +37,8 @@ const SWISS_PALETTE = [
 
 const state = {
   lang: 'en',       // Default English ('en' | 'es' | 'nl')
-  driveMode: 'object', // 'object' (furniture sliders drive board) | 'board' (board L x W sliders drive furniture!)
-  customBoardL: 2400,
+  driveMode: 'object', // 'object' (DIM FURNITURE) | 'board' (DIM BOARD)
+  customBoardL: 3000,
   customBoardW: 1000,
   typology: 'chair',
   sheetL: 1260,     // Automatically computed from active typology parameters
@@ -163,8 +163,8 @@ const I18N = {
     depth: 'DEPTH',
     height: 'HEIGHT',
     sec00: '00 / Board',
-    driveObject: 'OBJECT',
-    driveBoard: 'BOARD',
+    driveObject: 'DIM FURNITURE',
+    driveBoard: 'DIM BOARD',
     boardL: 'Board Length',
     boardW: 'Board Width',
     thickness: 'Thickness',
@@ -279,8 +279,8 @@ const I18N = {
     depth: 'FONDO',
     height: 'ALTO',
     sec00: '00 / Tablero',
-    driveObject: 'MUEBLE',
-    driveBoard: 'TABLERO',
+    driveObject: 'DIM MUEBLE',
+    driveBoard: 'DIM TABLERO',
     boardL: 'Largo Tablero',
     boardW: 'Ancho Tablero',
     thickness: 'Espesor',
@@ -395,8 +395,8 @@ const I18N = {
     depth: 'DIEPTE',
     height: 'HOOGTE',
     sec00: '00 / Plaat',
-    driveObject: 'MEUBEL',
-    driveBoard: 'PLAAT',
+    driveObject: 'DIM MEUBEL',
+    driveBoard: 'DIM PLAAT',
     boardL: 'Plaat Lengte',
     boardW: 'Plaat Breedte',
     thickness: 'Dikte',
@@ -513,8 +513,8 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'SEAT HEIGHT',
     hint: '',
     sliders: [
-      { key: 'seatWidth', label: 'Width', min: 610, max: 1830, step: 61, unit: ' mm' },
-      { key: 'toothWidth', label: 'Joint Width', min: 120, max: 360, step: 60, unit: ' mm' },
+      { key: 'seatWidth', label: 'Width', min: 610, max: 2600, step: 10, unit: ' mm' },
+      { key: 'toothWidth', label: 'Joint Width', min: 120, max: 360, step: 20, unit: ' mm' },
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' },
       { key: 'reclineDeg', label: 'Backrest Angle', min: 0, max: 18, step: 2, unit: '°' },
       { key: 'seatTiltDeg', label: 'Seat Tilt', min: 0, max: 12, step: 2, unit: '°' }
@@ -535,7 +535,7 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 1440, max: 2440, step: 20, unit: ' mm' },
+      { key: 'tableLength', label: 'Length', min: 1440, max: 3200, step: 20, unit: ' mm' },
       { key: 'boardWidth', label: 'Width', min: 800, max: 1220, step: 20, unit: ' mm' },
       { key: 'tableHeight', label: 'Height', min: 680, max: 780, step: 20, unit: ' mm' },
       { key: 'legStripWidth', label: 'Leg Width', min: 70, max: 110, step: 10, unit: ' mm' },
@@ -549,8 +549,8 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 1600, max: 2440, step: 60, unit: ' mm' },
-      { key: 'tableWidth', label: 'Width', min: 1000, max: 1480, step: 40, unit: ' mm' }
+      { key: 'tableLength', label: 'Length', min: 1600, max: 3200, step: 20, unit: ' mm' },
+      { key: 'tableWidth', label: 'Width', min: 900, max: 1480, step: 20, unit: ' mm' }
     ]
   },
   coffeeTable: {
@@ -559,7 +559,7 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 800, max: 1600, step: 20, unit: ' mm' },
+      { key: 'tableLength', label: 'Length', min: 800, max: 2200, step: 20, unit: ' mm' },
       { key: 'tableWidth', label: 'Width', min: 540, max: 1000, step: 20, unit: ' mm' },
       { key: 'tableHeight', label: 'Height', min: 340, max: 460, step: 20, unit: ' mm' },
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' }
@@ -571,9 +571,9 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'LENGTH',
     hint: '',
     sliders: [
-      { key: 'tableLength', label: 'Length', min: 2400, max: 4200, step: 200, unit: ' mm' },
-      { key: 'wideEndWidth', label: 'Wide End', min: 1200, max: 2400, step: 100, unit: ' mm' },
-      { key: 'narrowEndWidth', label: 'Narrow End', min: 800, max: 1800, step: 100, unit: ' mm' },
+      { key: 'tableLength', label: 'Length', min: 2400, max: 4200, step: 100, unit: ' mm' },
+      { key: 'wideEndWidth', label: 'Wide End', min: 1000, max: 2400, step: 50, unit: ' mm' },
+      { key: 'narrowEndWidth', label: 'Narrow End', min: 700, max: 1800, step: 50, unit: ' mm' },
       { key: 'tableHeight', label: 'Height', min: 700, max: 780, step: 20, unit: ' mm' }
     ]
   },
@@ -584,9 +584,9 @@ const TYPOLOGY_CONFIG = {
     hint: '',
     sliders: [
       { key: 'shelfCount', label: 'Shelves', min: 4, max: 6, step: 1, unit: '' },
-      { key: 'tierSpacing', label: 'Shelf Spacing', min: 240, max: 360, step: 60, unit: ' mm' },
+      { key: 'tierSpacing', label: 'Shelf Spacing', min: 240, max: 360, step: 20, unit: ' mm' },
       { key: 'uprightPairs', label: 'Upright Pairs', min: 2, max: 3, step: 1, unit: '' },
-      { key: 'shelfWidth', label: 'Shelf Width', min: 600, max: 1400, step: 20, unit: ' mm' },
+      { key: 'shelfWidth', label: 'Shelf Width', min: 600, max: 2000, step: 20, unit: ' mm' },
       { key: 'shelfDepth', label: 'Depth', min: 200, max: 365, step: 5, unit: ' mm' },
       { key: 'zigZagAmp', label: 'Teeth / Straight', min: 0, max: 65, step: 5, unit: ' mm' },
       { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 48, step: 6, unit: ' mm' }
@@ -600,7 +600,7 @@ const TYPOLOGY_CONFIG = {
     sliders: [
       { key: 'shelfLevels', label: 'Levels (Low / Tall)', min: 1, max: 2, step: 1, unit: '' },
       { key: 'cabinetWidth', label: 'Width', min: 800, max: 1520, step: 20, unit: ' mm' },
-      { key: 'cabinetDepth', label: 'Depth', min: 260, max: 400, step: 5, unit: ' mm' },
+      { key: 'cabinetDepth', label: 'Depth', min: 260, max: 440, step: 5, unit: ' mm' },
       { key: 'shelfRecess', label: 'Inner Recess', min: 60, max: 100, step: 10, unit: ' mm' },
       { key: 'doorOpenAngle', label: 'Door Angle', min: 0, max: 85, step: 5, unit: '°' }
     ]
@@ -611,8 +611,8 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'HEIGHT',
     hint: '',
     sliders: [
-      { key: 'benchLength', label: 'Length', min: 1600, max: 2440, step: 60, unit: ' mm' },
-      { key: 'benchDepth', label: 'Depth', min: 280, max: 420, step: 20, unit: ' mm' },
+      { key: 'benchLength', label: 'Length', min: 1600, max: 3200, step: 20, unit: ' mm' },
+      { key: 'benchDepth', label: 'Depth', min: 280, max: 420, step: 10, unit: ' mm' },
       { key: 'benchHeight', label: 'Height', min: 260, max: 360, step: 10, unit: ' mm' },
       { key: 'dividers', label: 'Dividers', min: 0, max: 2, step: 1, unit: '' }
     ]
@@ -623,7 +623,7 @@ const TYPOLOGY_CONFIG = {
     primaryMetricLabel: 'SLATS',
     hint: '',
     sliders: [
-      { key: 'wallHeight', label: 'Height', min: 1540, max: 2440, step: 60, unit: ' mm' },
+      { key: 'wallHeight', label: 'Height', min: 1540, max: 3200, step: 20, unit: ' mm' },
       { key: 'pairCount', label: 'Slat Pairs', min: 4, max: 8, step: 1, unit: '' },
       { key: 'pairWidth', label: 'Pair Width', min: 184, max: 304, step: 30, unit: ' mm' },
       { key: 'waveAmp', label: 'Wave Depth', min: 20, max: 85, step: 5, unit: ' mm' },
@@ -1652,8 +1652,8 @@ function generateOvalTableGeometry() {
   const T = state.thickness;
   const p = state.params.ovalTable;
 
-  const L = clamp(p.tableLength || 2200, 1600, 2440);
-  const W = clamp(p.tableWidth || 1220, 1000, 1480);
+  const L = clamp(p.tableLength || 2200, 1600, 3200);
+  const W = clamp(p.tableWidth || 1220, 900, 1480);
 
   state.sheetL = L;
   state.sheetW = W;
@@ -2629,7 +2629,7 @@ function generateCabinetGeometry() {
 
   // Single Board Credenza with Custom Width & Depth (Default 1220 × 330 mm -> Exact 2440 × 1220 mm Standard Sheet!)
   const cabW = clamp(p.cabinetWidth || 1220, 800, 1520);
-  const cabD = clamp(p.cabinetDepth || 330, 260, 400);
+  const cabD = clamp(p.cabinetDepth || 330, 260, 440);
   const doorH = 460;                                  // Standard door compartment height (460 mm)
   const L = 6 * cabD + doorH;                         // Default: 6 * 330 + 460 = 2440 mm!
   const W = cabW;                                     // Default: 1220 mm!
@@ -2932,7 +2932,7 @@ function generateLowCredenzaGeometry() {
   const p = state.params.cabinet;
 
   const cabW = clamp(p.cabinetWidth || 1220, 800, 1520);
-  const cabD = clamp(p.cabinetDepth || 330, 260, 400);
+  const cabD = clamp(p.cabinetDepth || 330, 260, 440);
   const cabH = 480;
   const doorInset = 25;
   const shelfRecess = clamp(p.shelfRecess || 80, 60, 100);
@@ -3122,7 +3122,7 @@ function generateTvBenchGeometry() {
   const T = state.thickness;
   const p = state.params.tvBench;
 
-  const benchL = clamp(p.benchLength || 2000, 1600, 2440);
+  const benchL = clamp(p.benchLength || 2000, 1600, 3200);
   const benchD = clamp(p.benchDepth || 340, 280, 420);
   const benchH = clamp(p.benchHeight || 300, 260, 360);
   const nDividers = clamp(Math.round(p.dividers ?? 1), 0, 2);
@@ -4367,13 +4367,25 @@ function buildDynamicSlidersUI() {
   container.innerHTML = cfg.sliders
     .map((s) => {
       const val = pObj[s.key];
-      const formatted = `${val}${s.unit}`;
       const lbl = (dict.sliders && dict.sliders[s.key]) || s.label;
+      const unitTrim = (s.unit || '').trim();
       return `
         <div class="control-group">
           <div class="control-label">
             <label>${lbl}</label>
-            <span class="val-display" id="dynVal_${s.key}">${formatted}</span>
+            <div class="num-inline-wrap">
+              <input
+                type="number"
+                class="num-inline-input"
+                id="dynNum_${s.key}"
+                data-num-param-key="${s.key}"
+                min="${s.min}"
+                max="${s.max}"
+                step="any"
+                value="${val}"
+              />
+              ${unitTrim ? `<span class="num-inline-unit">${unitTrim}</span>` : ''}
+            </div>
           </div>
           <input
             type="range"
@@ -4392,10 +4404,25 @@ function buildDynamicSlidersUI() {
   container.querySelectorAll('input[type="range"]').forEach((input) => {
     input.addEventListener('input', () => {
       const key = input.getAttribute('data-param-key');
-      const unit = input.getAttribute('data-unit');
       const v = parseFloat(input.value);
       state.params[state.typology][key] = v;
-      document.getElementById(`dynVal_${key}`).textContent = `${v}${unit}`;
+      const numEl = document.getElementById(`dynNum_${key}`);
+      if (numEl) numEl.value = String(v);
+      rebuildSceneAndSheet();
+    });
+  });
+
+  container.querySelectorAll('input[data-num-param-key]').forEach((numEl) => {
+    numEl.addEventListener('input', () => {
+      const key = numEl.getAttribute('data-num-param-key');
+      const min = parseFloat(numEl.min);
+      const max = parseFloat(numEl.max);
+      const raw = parseFloat(numEl.value);
+      if (Number.isNaN(raw)) return;
+      const v = clamp(raw, min, max);
+      state.params[state.typology][key] = v;
+      const rangeEl = container.querySelector(`input[data-param-key="${key}"]`);
+      if (rangeEl) rangeEl.value = String(v);
       rebuildSceneAndSheet();
     });
   });
@@ -4406,12 +4433,10 @@ function syncDynamicSlidersUI() {
   const pObj = state.params[state.typology];
   cfg.sliders.forEach((s) => {
     const input = document.querySelector(`input[data-param-key="${s.key}"]`);
-    const label = document.getElementById(`dynVal_${s.key}`);
-    if (input && label) {
-      const v = pObj[s.key];
-      input.value = v;
-      label.textContent = `${v}${s.unit}`;
-    }
+    const numEl = document.getElementById(`dynNum_${s.key}`);
+    const v = pObj[s.key];
+    if (input) input.value = String(v);
+    if (numEl) numEl.value = String(v);
   });
 }
 
@@ -4471,29 +4496,45 @@ function syncKerfDisplay() {
   });
 }
 
+const numThickness = document.getElementById('numThickness');
+
 sliderThickness.addEventListener('input', () => {
   state.thickness = parseFloat(sliderThickness.value);
-  document.getElementById('valThickness').textContent = `${state.thickness} mm`;
+  if (numThickness) numThickness.value = String(state.thickness);
   if (state.driveMode === 'board') {
     applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
   }
   rebuildSceneAndSheet();
 });
 
+if (numThickness) {
+  numThickness.addEventListener('input', () => {
+    const raw = parseFloat(numThickness.value);
+    if (Number.isNaN(raw)) return;
+    state.thickness = clamp(raw, 12, 40);
+    sliderThickness.value = String(state.thickness);
+    if (state.driveMode === 'board') {
+      applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    }
+    rebuildSceneAndSheet();
+  });
+}
+
 // ============================================================================
-// BIDIRECTIONAL DRIVE MODE: OBJECT SIZE <-> STOCK BOARD SIZE (e.g. 2400x1000)
+// BOOLEAN DRIVE MODE: DIM FURNITURE <-> DIM BOARD (SWAPS SLIDERS + EXACT INPUTS!)
 // ============================================================================
 const sliderBoardL = document.getElementById('sliderBoardL');
 const sliderBoardW = document.getElementById('sliderBoardW');
+const numBoardL = document.getElementById('numBoardL');
+const numBoardW = document.getElementById('numBoardW');
 const boardDriveControls = document.getElementById('boardDriveControls');
+const dynamicSlidersEl = document.getElementById('dynamicSliders');
 
 function syncBoardSlidersUI() {
   if (sliderBoardL) sliderBoardL.value = String(state.customBoardL);
   if (sliderBoardW) sliderBoardW.value = String(state.customBoardW);
-  const vL = document.getElementById('valBoardL');
-  const vW = document.getElementById('valBoardW');
-  if (vL) vL.textContent = `${state.customBoardL} mm`;
-  if (vW) vW.textContent = `${state.customBoardW} mm`;
+  if (numBoardL) numBoardL.value = String(state.customBoardL);
+  if (numBoardW) numBoardW.value = String(state.customBoardW);
 }
 
 function setDriveMode(mode) {
@@ -4504,12 +4545,16 @@ function setDriveMode(mode) {
   if (boardDriveControls) {
     boardDriveControls.hidden = state.driveMode !== 'board';
   }
+  if (dynamicSlidersEl) {
+    dynamicSlidersEl.hidden = state.driveMode === 'board';
+  }
   if (state.driveMode === 'board') {
     syncBoardSlidersUI();
     applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
     buildDynamicSlidersUI();
     rebuildSceneAndSheet();
   } else {
+    buildDynamicSlidersUI();
     rebuildSceneAndSheet();
   }
 }
@@ -4523,39 +4568,39 @@ function applyBoardSizeToActiveTypology(targetL, targetW) {
   if (t === 'chair') {
     const W = clamp(targetW, 800, 1400);
     const depth = Math.round(W / 2);
-    p.seatWidth = clamp(Math.round(targetL - depth), 610, 1900);
+    p.seatWidth = clamp(Math.round(targetL - depth), 610, 2600);
   } else if (t === 'plankChair') {
     p.chairCount = clamp(Math.floor(targetW / 200), 1, 6);
   } else if (t === 'concentricTable') {
-    p.tableLength = clamp(Math.round(targetL), 1440, 2440);
+    p.tableLength = clamp(Math.round(targetL), 1440, 3200);
     p.boardWidth = clamp(Math.round(targetW), 800, 1220);
   } else if (t === 'ovalTable') {
-    p.tableLength = clamp(Math.round(targetL), 1600, 2440);
+    p.tableLength = clamp(Math.round(targetL), 1600, 3200);
     p.tableWidth = clamp(Math.round(targetW), 900, 1480);
   } else if (t === 'coffeeTable') {
     p.tableWidth = clamp(Math.round(targetW), 540, 1000);
-    p.tableLength = clamp(Math.round(targetL - 2 * p.tableHeight), 800, 1600);
+    p.tableLength = clamp(Math.round(targetL - 2 * p.tableHeight), 800, 2200);
   } else if (t === 'trapezoidTable') {
     p.tableLength = clamp(Math.round(targetL), 2400, 4200);
-    p.wideEndWidth = clamp(Math.round(targetW - p.tableHeight), 1200, 2400);
+    p.wideEndWidth = clamp(Math.round(targetW - p.tableHeight), 1000, 2400);
   } else if (t === 'shelf') {
     const nFins = p.uprightPairs * 2;
     const totalH = (p.shelfCount - 1) * p.tierSpacing + 140;
     p.shelfDepth = clamp(Math.round(targetW / nFins), 200, 365);
-    p.shelfWidth = clamp(Math.round(targetL - totalH), 600, 1400);
+    p.shelfWidth = clamp(Math.round(targetL - totalH), 600, 2000);
   } else if (t === 'cabinet') {
     p.cabinetWidth = clamp(Math.round(targetW), 800, 1520);
     if (Math.round(p.shelfLevels ?? 2) === 1) {
-      p.cabinetDepth = clamp(Math.round((targetL - 480) / 4), 260, 400);
+      p.cabinetDepth = clamp(Math.round((targetL - 480) / 4), 260, 440);
     } else {
-      p.cabinetDepth = clamp(Math.round((targetL - 460) / 6), 260, 400);
+      p.cabinetDepth = clamp(Math.round((targetL - 460) / 6), 260, 440);
     }
   } else if (t === 'tvBench') {
-    p.benchLength = clamp(Math.round(targetL), 1600, 2440);
+    p.benchLength = clamp(Math.round(targetL), 1600, 3200);
     const innerH = Math.max(180, p.benchHeight - 2 * T);
     p.benchDepth = clamp(Math.round((targetW - innerH) / 2), 280, 420);
   } else if (t === 'curvedWall') {
-    p.wallHeight = clamp(Math.round(targetL), 1540, 2440);
+    p.wallHeight = clamp(Math.round(targetL), 1540, 3200);
     p.pairWidth = clamp(Math.round(targetW / p.pairCount), 160, 304);
   }
 }
@@ -4569,7 +4614,7 @@ document.querySelectorAll('#driveModeToggle [data-drive]').forEach((btn) => {
 document.querySelectorAll('#boardPresetButtons [data-board-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const [pL, pW] = btn.getAttribute('data-board-preset').split('x').map(Number);
-    state.customBoardL = pL || 2400;
+    state.customBoardL = pL || 3000;
     state.customBoardW = pW || 1000;
     syncBoardSlidersUI();
     applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
@@ -4580,8 +4625,20 @@ document.querySelectorAll('#boardPresetButtons [data-board-preset]').forEach((bt
 
 if (sliderBoardL) {
   sliderBoardL.addEventListener('input', () => {
-    state.customBoardL = parseFloat(sliderBoardL.value) || 2400;
-    syncBoardSlidersUI();
+    state.customBoardL = parseFloat(sliderBoardL.value) || 3000;
+    if (numBoardL) numBoardL.value = String(state.customBoardL);
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    syncDynamicSlidersUI();
+    rebuildSceneAndSheet();
+  });
+}
+
+if (numBoardL) {
+  numBoardL.addEventListener('input', () => {
+    const raw = parseFloat(numBoardL.value);
+    if (Number.isNaN(raw)) return;
+    state.customBoardL = clamp(raw, 1000, 4200);
+    if (sliderBoardL) sliderBoardL.value = String(state.customBoardL);
     applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
     syncDynamicSlidersUI();
     rebuildSceneAndSheet();
@@ -4591,7 +4648,19 @@ if (sliderBoardL) {
 if (sliderBoardW) {
   sliderBoardW.addEventListener('input', () => {
     state.customBoardW = parseFloat(sliderBoardW.value) || 1000;
-    syncBoardSlidersUI();
+    if (numBoardW) numBoardW.value = String(state.customBoardW);
+    applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
+    syncDynamicSlidersUI();
+    rebuildSceneAndSheet();
+  });
+}
+
+if (numBoardW) {
+  numBoardW.addEventListener('input', () => {
+    const raw = parseFloat(numBoardW.value);
+    if (Number.isNaN(raw)) return;
+    state.customBoardW = clamp(raw, 500, 2400);
+    if (sliderBoardW) sliderBoardW.value = String(state.customBoardW);
     applyBoardSizeToActiveTypology(state.customBoardL, state.customBoardW);
     syncDynamicSlidersUI();
     rebuildSceneAndSheet();
@@ -4749,7 +4818,7 @@ function loadStateFromURL() {
   if (!Number.isNaN(th) && th >= 12 && th <= 40) {
     state.thickness = th;
     sliderThickness.value = String(th);
-    document.getElementById('valThickness').textContent = `${th} mm`;
+    if (numThickness) numThickness.value = String(th);
   }
   const kf = parseFloat(params.get('kerf'));
   if (!Number.isNaN(kf) && kf >= 0 && kf <= 16) {

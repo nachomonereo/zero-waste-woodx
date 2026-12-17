@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=26" />
   <script type="importmap">
     {
       "imports": {
@@ -116,13 +116,49 @@
   <main class="workspace">
     <!-- LEFT SIDEBAR (MINIMALIST: 01 DESIGN -> 02 SIZE -> 00 BOARD & BIT -> SEND TO FACTORY) -->
     <aside class="sidebar">
-      <!-- 01: DESIGN SLIDERS -->
+      <!-- 01: DESIGN / BOARD DIMENSION CONTROLS (BOOLEAN TOGGLE: DIM FURNITURE vs DIM BOARD) -->
       <div class="panel-section">
         <div class="section-header">
           <h2 id="slidersSectionTitle">01 / Design</h2>
           <button class="reset-link" id="btnResetParams">Reset</button>
         </div>
+
+        <div class="drive-switch-bar" id="driveModeToggle" role="group" aria-label="Dimension Control Mode">
+          <button type="button" class="drive-switch-btn active" data-drive="object" id="btnDriveObject">DIM FURNITURE</button>
+          <button type="button" class="drive-switch-btn" data-drive="board" id="btnDriveBoard">DIM BOARD</button>
+        </div>
+
+        <!-- FURNITURE SLIDERS (VISIBLE IN 'DIM FURNITURE' MODE) -->
         <div id="dynamicSliders"></div>
+
+        <!-- BOARD SLIDERS + EXACT NUMBERS (VISIBLE IN 'DIM BOARD' MODE) -->
+        <div id="boardDriveControls" hidden>
+          <div class="mini-btns" id="boardPresetButtons" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 10px;">
+            <button type="button" class="mini-btn" data-board-preset="3000x1000">3000×1000</button>
+            <button type="button" class="mini-btn" data-board-preset="2400x1000">2400×1000</button>
+            <button type="button" class="mini-btn" data-board-preset="2440x1220">2440×1220</button>
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sliderBoardL" id="lblBoardL">Board Length</label>
+              <div class="num-inline-wrap">
+                <input type="number" class="num-inline-input" id="numBoardL" min="1000" max="4200" step="10" value="3000" />
+                <span class="num-inline-unit">mm</span>
+              </div>
+            </div>
+            <input type="range" id="sliderBoardL" min="1000" max="4200" step="10" value="3000" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <label for="sliderBoardW" id="lblBoardW">Board Width</label>
+              <div class="num-inline-wrap">
+                <input type="number" class="num-inline-input" id="numBoardW" min="500" max="2400" step="10" value="1000" />
+                <span class="num-inline-unit">mm</span>
+              </div>
+            </div>
+            <input type="range" id="sliderBoardW" min="500" max="2400" step="10" value="1000" />
+          </div>
+        </div>
       </div>
 
       <!-- 02: MINIMAL ASSEMBLED SIZE (W × D × H) -->
@@ -146,47 +182,24 @@
         </div>
       </div>
 
-      <!-- 00: BOARD & DRIVE MODE (OBJECT SIZE vs BOARD SIZE) -->
+      <!-- 00: BOARD SUMMARY & THICKNESS -->
       <div class="panel-section stock-board-block">
         <div class="section-header">
           <h2 id="lblSec00Title">00 / Board</h2>
-          <div class="mini-btns" id="driveModeToggle" style="display:flex;gap:3px;">
-            <button type="button" class="mini-btn active" data-drive="object" id="btnDriveObject" style="padding:3px 7px;font-size:9.5px;">OBJECT</button>
-            <button type="button" class="mini-btn" data-drive="board" id="btnDriveBoard" style="padding:3px 7px;font-size:9.5px;">BOARD</button>
-          </div>
         </div>
         <div class="board-live-box">
           <div class="board-dim-main" id="liveBoardSize">2440 × 1220 mm</div>
         </div>
 
-        <!-- BOARD-DRIVEN CONTROLS (SHOWN WHEN 'BOARD' MODE IS ACTIVE) -->
-        <div id="boardDriveControls" hidden style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-border);">
-          <div class="mini-btns" id="boardPresetButtons" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 8px;">
-            <button type="button" class="mini-btn" data-board-preset="2400x1000">2400 × 1000</button>
-            <button type="button" class="mini-btn" data-board-preset="2440x1220">2440 × 1220</button>
-          </div>
-          <div class="control-group">
-            <div class="control-label">
-              <label for="sliderBoardL" id="lblBoardL">Board Length</label>
-              <span class="val-display" id="valBoardL">2400 mm</span>
-            </div>
-            <input type="range" id="sliderBoardL" min="1200" max="4200" step="20" value="2400" />
-          </div>
-          <div class="control-group">
-            <div class="control-label">
-              <label for="sliderBoardW" id="lblBoardW">Board Width</label>
-              <span class="val-display" id="valBoardW">1000 mm</span>
-            </div>
-            <input type="range" id="sliderBoardW" min="600" max="2400" step="20" value="1000" />
-          </div>
-        </div>
-
         <div class="control-group" style="margin-top: 10px;">
           <div class="control-label">
             <label for="sliderThickness" id="lblThickness">Thickness</label>
-            <span class="val-display" id="valThickness">24 mm</span>
+            <div class="num-inline-wrap">
+              <input type="number" class="num-inline-input" id="numThickness" min="12" max="40" step="1" value="24" />
+              <span class="num-inline-unit">mm</span>
+            </div>
           </div>
-          <input type="range" id="sliderThickness" min="18" max="36" step="3" value="24" />
+          <input type="range" id="sliderThickness" min="12" max="40" step="1" value="24" />
         </div>
       </div>
 
@@ -429,6 +442,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=25"></script>
+  <script type="module" src="app.js?v=26"></script>
 </body>
 </html>

@@ -1728,3 +1728,65 @@ input[type="range"] {
     min-height: 900px;
   }
 }
+
+/* BOOLEAN DRIVE SWITCH (DIM FURNITURE vs DIM BOARD) & EXACT NUMERIC INPUTS */
+.drive-switch-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--color-primary);
+  margin-bottom: 12px;
+  background: var(--color-secondary);
+}
+
+.drive-switch-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 7px 6px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.drive-switch-btn:first-child {
+  border-right: 1px solid var(--color-primary);
+}
+
+.drive-switch-btn.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.num-inline-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.num-inline-input {
+  width: 62px;
+  padding: 2px 5px;
+  border: 1px solid var(--color-border);
+  background: #FFFFFF;
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+  border-radius: 0;
+}
+
+.num-inline-input:focus {
+  outline: 1.5px solid var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.num-inline-unit {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-neutral);
+  min-width: 18px;
+}
